@@ -1,0 +1,7 @@
+FROM public.ecr.aws/lambda/python:3.12
+RUN dnf install -y libgomp && dnf clean all
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend backend
+COPY knowledge_base knowledge_base
+CMD ["backend.lambda_handler.handler"]

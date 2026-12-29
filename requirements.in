@@ -1,0 +1,11 @@
+fastapi
+pydantic>=2
+pydantic-settings
+uvicorn
+httpx
+langchain-core
+langgraph
+faiss-cpu
+numpy
+boto3
+mangum

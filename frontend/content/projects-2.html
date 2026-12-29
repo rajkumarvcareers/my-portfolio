@@ -1,0 +1,51 @@
+<article class="project-card" id="ticket-agent">
+  <div class="project-main">
+    <div class="project-info">
+      <p class="mono project-category">AGENTIC WORKFLOWS</p>
+      <h3>Support Ticket Resolution Agent</h3>
+      <p class="project-meta">HCL Technologies · Oct 2023 — Present</p>
+      <p class="project-desc">Stateful LLM agent that classifies tickets, retrieves knowledge, uses tools and validates outputs.</p>
+      <div class="chips"><span>Python</span><span>LangGraph</span><span>LangChain</span><span>FastAPI</span><span>AWS Bedrock</span>
+      </div>
+    </div>
+    <div class="project-visual"><span class="mono subtle">IMPLEMENTATION FLOW</span>
+      <div class="project-diagram" aria-label="Simplified project implementation flow">
+        <button type="button" class="diagram-node"><span>Ticket</span><small>Classify intent</small></button>
+        <button type="button" class="diagram-node"><span>Knowledge</span><small>Retrieve context</small></button>
+        <button type="button" class="diagram-node"><span>Tool call</span><small>Shared state</small></button>
+        <button type="button" class="diagram-node"><span>Validation</span><small>Check / retry</small></button>
+      </div>
+    </div>
+  </div>
+  <details class="project-details">
+    <summary>Explore case study <span aria-hidden="true">+</span></summary>
+    <div class="case-body">
+      <div>
+        <h4>Problem</h4>
+        <p>Enterprise support tickets require classification, contextual lookup and coordinated actions; provider throttling and malformed model outputs can interrupt automation.</p>
+      </div>
+      <div>
+        <h4>Solution</h4>
+        <p>A LangGraph workflow with shared state and validated tool results, supported by retry and fallback routing.</p>
+      </div>
+      <div class="case-wide">
+        <h4>Technical implementation</h4>
+        <ul>
+          <li>Graph nodes classify tickets, retrieve related information, call required tools and check results with shared ticket context.</li>
+          <li>Pydantic validates model responses into structured schemas; failed validation sends the step back for retry.</li>
+          <li>Exponential backoff and fallback between Azure OpenAI and Bedrock maintain continuity during provider rate limits.</li>
+          <li>CloudWatch traces and token counts make failed ticket runs diagnosable at the graph-node level.</li>
+        </ul>
+      </div>
+      <div class="case-wide">
+        <h4>Impact</h4>
+        <p>Moves tickets toward resolution with less manual coordination, avoids forwarding malformed outputs, and helps teams investigate failures reliably.</p>
+      </div>
+      <div class="case-wide">
+        <h4>Technology stack</h4>
+        <div class="chips"><span>Python</span><span>LangGraph</span><span>LangChain</span><span>FastAPI</span><span>AWS Bedrock</span><span>Azure OpenAI</span><span>Pydantic</span><span>Redis</span><span>CloudWatch</span><span>Pytest</span>
+        </div>
+      </div>
+    </div>
+  </details>
+</article>

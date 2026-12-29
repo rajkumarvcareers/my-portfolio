@@ -1,0 +1,66 @@
+name: Publish portfolio
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Hosting target
+        required: true
+        type: choice
+        options:
+          - backend
+          - pages
+permissions:
+  contents: read
+concurrency: production-portfolio
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  backend:
+    needs: checks
+    if: inputs.target == 'backend' && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: aws-actions/setup-sam@v2
+      - run: sam validate --lint && sam build
+      - name: Deploy API
+        env:
+          SECRET_ARN: ${{ vars.SECRET_ARN }}
+          STACK_NAME: ${{ vars.STACK_NAME }}
+          SITE_ORIGINS: ${{ vars.SITE_ORIGINS }}
+        run: |
+          test -n "$SECRET_ARN" && test -n "$STACK_NAME" && test -n "$SITE_ORIGINS" || exit 1
+          sam deploy --stack-name "$STACK_NAME" --resolve-image-repos --resolve-s3 --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset --parameter-overrides "SecretArn=$SECRET_ARN" "SiteOrigins=$SITE_ORIGINS" Retrieval=lexical
+  pages:
+    needs: checks
+    if: inputs.target == 'pages' && github.ref == 'refs/heads/main'
+    environment: github-pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: |
+          test -n "$CHAT_API_URL" && test "$CHAT_API_URL" != /api/chat || exit 1
+          npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CHAT_API_URL: ${{ vars.CHAT_API_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4

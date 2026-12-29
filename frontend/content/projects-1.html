@@ -1,0 +1,51 @@
+<article class="project-card" id="knowledge-discovery">
+  <div class="project-main">
+    <div class="project-info">
+      <p class="mono project-category">RETRIEVAL-AUGMENTED GENERATION</p>
+      <h3>Enterprise Knowledge Discovery Assistant</h3>
+      <p class="project-meta">HCL Technologies · Oct 2023 — Present</p>
+      <p class="project-desc">Enterprise document intelligence with hybrid search, reranking and source-grounded answers.</p>
+      <div class="chips"><span>Python</span><span>FastAPI</span><span>LangChain</span><span>AWS Bedrock</span><span>OpenSearch Serverless</span>
+      </div>
+    </div>
+    <div class="project-visual"><span class="mono subtle">IMPLEMENTATION FLOW</span>
+      <div class="project-diagram" aria-label="Simplified project implementation flow">
+        <button type="button" class="diagram-node"><span>Documents</span><small>S3 + Lambda</small></button>
+        <button type="button" class="diagram-node"><span>Index</span><small>Semantic chunks + vectors</small></button>
+        <button type="button" class="diagram-node"><span>Retrieve</span><small>BM25 + dense search</small></button>
+        <button type="button" class="diagram-node"><span>Grounded answer</span><small>Rerank + Bedrock</small></button>
+      </div>
+    </div>
+  </div>
+  <details class="project-details">
+    <summary>Explore case study <span aria-hidden="true">+</span></summary>
+    <div class="case-body">
+      <div>
+        <h4>Problem</h4>
+        <p>Teams need to find relevant technical knowledge across large document collections without manually searching through files.</p>
+      </div>
+      <div>
+        <h4>Solution</h4>
+        <p>An automatically indexed knowledge assistant combines keyword and semantic retrieval, reranks passages, then provides LLM answers tied to the original evidence.</p>
+      </div>
+      <div class="case-wide">
+        <h4>Technical implementation</h4>
+        <ul>
+          <li>S3-triggered Lambda/SQS ingestion parses documents and enriches semantic chunks with metadata.</li>
+          <li>BM25 and dense vectors retrieve candidates from OpenSearch Serverless or PGVector; reranking prioritizes relevant passages.</li>
+          <li>Claude on Bedrock produces answers with source passages, with Bedrock Guardrails and Pydantic validation protecting outputs.</li>
+          <li>RAGAS evaluation against golden questions informs release decisions after changes to chunking, prompts or retrieval.</li>
+        </ul>
+      </div>
+      <div class="case-wide">
+        <h4>Impact</h4>
+        <p>Automates indexing, makes enterprise information discoverable through plain-language questions, and makes answer quality measurable before releases.</p>
+      </div>
+      <div class="case-wide">
+        <h4>Technology stack</h4>
+        <div class="chips"><span>Python</span><span>FastAPI</span><span>LangChain</span><span>AWS Bedrock</span><span>OpenSearch Serverless</span><span>PGVector</span><span>S3</span><span>Lambda</span><span>SQS</span><span>RAGAS</span>
+        </div>
+      </div>
+    </div>
+  </details>
+</article>

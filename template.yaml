@@ -1,0 +1,85 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  SecretArn:
+    Type: String
+    Description: ARN of a Secrets Manager secret containing the raw API key
+  SiteOrigins:
+    Type: String
+    Default: https://rajkumarv.in,https://www.rajkumarv.in
+  Retrieval:
+    Type: String
+    AllowedValues: [lexical, hybrid]
+    Default: lexical
+  Model:
+    Type: String
+    Default: gpt-6-luna
+Resources:
+  Limits:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: slot
+          AttributeType: S
+      KeySchema:
+        - AttributeName: slot
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+  ChatApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
+  RajChat:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerContext: .
+      Dockerfile: Dockerfile.lambda
+      DockerTag: python312
+    Properties:
+      PackageType: Image
+      Architectures: [x86_64]
+      Timeout: 28
+      MemorySize: 1536
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref SecretArn
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt Limits.Arn
+      Environment:
+        Variables:
+          QUOTA_TABLE: !Ref Limits
+          SECRET_ARN: !Ref SecretArn
+          ALLOWED_ORIGINS: !Ref SiteOrigins
+          RETRIEVAL: !Ref Retrieval
+          OPENAI_MODEL: !Ref Model
+          OMP_NUM_THREADS: '1'
+      Events:
+        Chat:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChatApi
+            Path: /api/chat
+            Method: POST
+        Preflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChatApi
+            Path: /api/chat
+            Method: OPTIONS
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChatApi
+            Path: /api/health
+            Method: GET
+Outputs:
+  ChatEndpoint:
+    Value: !Sub https://${ChatApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/api/chat

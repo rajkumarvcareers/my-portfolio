@@ -1,0 +1,51 @@
+<article class="project-card" id="conversational-search">
+  <div class="project-main">
+    <div class="project-info">
+      <p class="mono project-category">BACKEND &amp; SEMANTIC SEARCH</p>
+      <h3>Conversational Search &amp; Reporting Assistant</h3>
+      <p class="project-meta">Wipro Technologies · Mar 2023 — Sep 2023</p>
+      <p class="project-desc">Plain-language search and automated operational briefs with persistent conversation history.</p>
+      <div class="chips"><span>Python</span><span>FastAPI</span><span>Flask</span><span>LlamaIndex</span><span>OpenAI</span>
+      </div>
+    </div>
+    <div class="project-visual"><span class="mono subtle">IMPLEMENTATION FLOW</span>
+      <div class="project-diagram" aria-label="Simplified project implementation flow">
+        <button type="button" class="diagram-node"><span>Manuals + logs</span><small>Clean with Pandas</small></button>
+        <button type="button" class="diagram-node"><span>Vector index</span><small>Pinecone / FAISS</small></button>
+        <button type="button" class="diagram-node"><span>Conversation</span><small>Session memory</small></button>
+        <button type="button" class="diagram-node"><span>Report</span><small>Standard briefs</small></button>
+      </div>
+    </div>
+  </div>
+  <details class="project-details">
+    <summary>Explore case study <span aria-hidden="true">+</span></summary>
+    <div class="case-body">
+      <div>
+        <h4>Problem</h4>
+        <p>Engineers need to search technical manuals and operational logs, retain context across questions and produce standard incident reports.</p>
+      </div>
+      <div>
+        <h4>Solution</h4>
+        <p>Python backend services combine semantic indexing, conversational memory and scheduled ingestion workflows.</p>
+      </div>
+      <div class="case-wide">
+        <h4>Technical implementation</h4>
+        <ul>
+          <li>Pandas and Lambda clean manuals and logs; OpenAI or Bedrock embeddings index the content in Pinecone or FAISS.</li>
+          <li>DynamoDB and RDS PostgreSQL persist conversational state for returning users and follow-up questions.</li>
+          <li>EventBridge, Step Functions and Celery automate batch ingestion and scheduled index refreshes.</li>
+          <li>Prompt chains generate standardized operational briefs; CloudWatch and X-Ray profiling helps remove backend bottlenecks.</li>
+        </ul>
+      </div>
+      <div class="case-wide">
+        <h4>Impact</h4>
+        <p>Makes updated documents searchable without manual refreshes, supports multi-turn questions, and standardizes incident histories into operational briefs.</p>
+      </div>
+      <div class="case-wide">
+        <h4>Technology stack</h4>
+        <div class="chips"><span>Python</span><span>FastAPI</span><span>Flask</span><span>LlamaIndex</span><span>OpenAI</span><span>AWS Bedrock</span><span>Pinecone</span><span>FAISS</span><span>DynamoDB</span><span>RDS PostgreSQL</span><span>EventBridge</span><span>Step Functions</span><span>Celery</span>
+        </div>
+      </div>
+    </div>
+  </details>
+</article>

@@ -1,0 +1,401 @@
+[
+  {
+    "id": 1,
+    "section": "about",
+    "title": "About Raj",
+    "tags": "summary profile introduction background experience years strengths",
+    "text": "I'm a Python and Generative AI developer based in Bengaluru, with hands-on experience building backend systems and production LLM applications since July 2022. I build reliable AI systems that turn enterprise knowledge into actionable answers — from retrieval and agent orchestration to scalable Python APIs and cloud-native infrastructure."
+  },
+  {
+    "id": 2,
+    "section": "experience",
+    "title": "HCL Technologies",
+    "tags": "career experience employer timeline work history HCL Technologies",
+    "text": "Python Developer — Generative AI & AWS Cloud · Oct 2023 — Present · Bengaluru, India. On payroll of Global Edge Technologies Private Limited Building enterprise Generative AI microservices and scalable AWS backend APIs for knowledge discovery and support automation."
+  },
+  {
+    "id": 3,
+    "section": "experience",
+    "title": "HCL Technologies",
+    "tags": "HCL Technologies contributions",
+    "text": "Designed end-to-end RAG pipelines combining dense vectors, BM25, semantic reranking, source metadata and automatic document ingestion."
+  },
+  {
+    "id": 4,
+    "section": "experience",
+    "title": "HCL Technologies",
+    "tags": "HCL Technologies contributions",
+    "text": "Built stateful LangGraph multi-agent workflows with tool calling, structured output and retryable steps for support ticket resolution."
+  },
+  {
+    "id": 5,
+    "section": "experience",
+    "title": "HCL Technologies",
+    "tags": "HCL Technologies contributions",
+    "text": "Implemented Bedrock Guardrails, Pydantic validation, RAGAS evaluation against golden datasets, and model fallback across Bedrock and Azure OpenAI."
+  },
+  {
+    "id": 6,
+    "section": "experience",
+    "title": "HCL Technologies",
+    "tags": "HCL Technologies contributions",
+    "text": "Developed asynchronous FastAPI services with Redis caching, rate limiting and token tracking; shipped containerized workloads on ECS Fargate and EKS."
+  },
+  {
+    "id": 7,
+    "section": "experience",
+    "title": "HCL Technologies",
+    "tags": "HCL Technologies contributions",
+    "text": "Established automated tests, GitHub Actions CI/CD, least-privilege IAM, Terraform/CDK infrastructure and CloudWatch operational observability."
+  },
+  {
+    "id": 8,
+    "section": "experience",
+    "title": "Wipro Technologies",
+    "tags": "career experience employer timeline work history Wipro Technologies",
+    "text": "Project Engineer — Python & AWS Backend Development · Mar 2023 — Sep 2023 · Hyderabad, India.  Developed Python APIs, conversational search assistants, reporting automation and AWS-based ingestion workflows for engineering and operations teams."
+  },
+  {
+    "id": 9,
+    "section": "experience",
+    "title": "Wipro Technologies",
+    "tags": "Wipro Technologies contributions",
+    "text": "Built semantic indexing and question answering with LlamaIndex, OpenAI and Bedrock embeddings, Pinecone and FAISS."
+  },
+  {
+    "id": 10,
+    "section": "experience",
+    "title": "Wipro Technologies",
+    "tags": "Wipro Technologies contributions",
+    "text": "Created ETL pipelines and scheduled index refreshes with Pandas, Lambda, EventBridge, Step Functions and Celery."
+  },
+  {
+    "id": 11,
+    "section": "experience",
+    "title": "Wipro Technologies",
+    "tags": "Wipro Technologies contributions",
+    "text": "Implemented conversation memory using DynamoDB and PostgreSQL and structured incident summaries with multi-step prompt chains."
+  },
+  {
+    "id": 12,
+    "section": "experience",
+    "title": "Wipro Technologies",
+    "tags": "Wipro Technologies contributions",
+    "text": "Optimized SQL and API performance using CloudWatch and X-Ray; supported QA, UAT and production release cycles with tests and deployment checks."
+  },
+  {
+    "id": 13,
+    "section": "experience",
+    "title": "Zytcode Solutions Private Limited",
+    "tags": "career experience employer timeline work history Zytcode Solutions Private Limited",
+    "text": "Associate Intern — Python Software Development · Jul 2022 — Feb 2023 · Bengaluru, India.  Built a foundation in backend engineering, databases, data automation and NLP prototyping."
+  },
+  {
+    "id": 14,
+    "section": "experience",
+    "title": "Zytcode Solutions Private Limited",
+    "tags": "Zytcode Solutions Private Limited contributions",
+    "text": "Developed Flask and Django REST APIs and SQL schemas for authentication, CRUD workflows and operational reporting."
+  },
+  {
+    "id": 15,
+    "section": "experience",
+    "title": "Zytcode Solutions Private Limited",
+    "tags": "Zytcode Solutions Private Limited contributions",
+    "text": "Automated CSV and Excel validation, transformation and uploads to Amazon S3 using Python, Pandas and Boto3."
+  },
+  {
+    "id": 16,
+    "section": "experience",
+    "title": "Zytcode Solutions Private Limited",
+    "tags": "Zytcode Solutions Private Limited contributions",
+    "text": "Implemented JWT authentication, role-based access control and request validation."
+  },
+  {
+    "id": 17,
+    "section": "experience",
+    "title": "Zytcode Solutions Private Limited",
+    "tags": "Zytcode Solutions Private Limited contributions",
+    "text": "Helped prototype NLP text classification and keyword extraction using Hugging Face models and Scikit-learn; tested and documented APIs with cross-functional teams."
+  },
+  {
+    "id": 18,
+    "section": "skills",
+    "title": "Generative AI & LLMs",
+    "tags": "skills tools stack technologies Generative AI & LLMs",
+    "text": "RAG, LangChain, LangGraph, LlamaIndex, AWS Bedrock, Claude, Amazon Titan, Meta Llama, Azure OpenAI, OpenAI API, Hugging Face, Prompt engineering, Agentic workflows, Guardrails"
+  },
+  {
+    "id": 19,
+    "section": "skills",
+    "title": "Python & Backend",
+    "tags": "skills tools stack technologies Python & Backend",
+    "text": "Python, FastAPI, Flask, Django, REST APIs, AsyncIO, Celery, Redis, Pydantic, SQLAlchemy, SQL, Bash / Shell"
+  },
+  {
+    "id": 20,
+    "section": "skills",
+    "title": "AWS & Cloud",
+    "tags": "skills tools stack technologies AWS & Cloud",
+    "text": "SageMaker, Lambda, ECS Fargate, EKS, S3, API Gateway, SQS / SNS, Step Functions, EventBridge, DynamoDB, RDS, IAM, CloudWatch, X-Ray, Secrets Manager, ElastiCache, EC2"
+  },
+  {
+    "id": 21,
+    "section": "skills",
+    "title": "Vector Search & Databases",
+    "tags": "skills tools stack technologies Vector Search & Databases",
+    "text": "OpenSearch Serverless, Qdrant, Pinecone, FAISS, PGVector, BM25, Dense embeddings, Cross-encoder reranking, PostgreSQL, MySQL, DynamoDB, Redis"
+  },
+  {
+    "id": 22,
+    "section": "skills",
+    "title": "DevOps & Infrastructure",
+    "tags": "skills tools stack technologies DevOps & Infrastructure",
+    "text": "Docker, Terraform, AWS CDK, GitHub Actions, CI/CD, Git, GitHub"
+  },
+  {
+    "id": 23,
+    "section": "skills",
+    "title": "Testing & Evaluation",
+    "tags": "skills tools stack technologies Testing & Evaluation",
+    "text": "RAGAS, Pytest, Moto, FastAPI TestClient, Postman, Golden datasets, API contract tests"
+  },
+  {
+    "id": 24,
+    "section": "skills",
+    "title": "Data Handling & NLP",
+    "tags": "skills tools stack technologies Data Handling & NLP",
+    "text": "Pandas, Boto3, OpenPyXL, PyMuPDF, Unstructured, Scikit-learn"
+  },
+  {
+    "id": 25,
+    "section": "skills",
+    "title": "Engineering Practices",
+    "tags": "skills tools stack technologies Engineering Practices",
+    "text": "Agile Scrum, Code reviews, Swagger API documentation, Prompt versioning, Operational runbooks, Production troubleshooting"
+  },
+  {
+    "id": 26,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "overview projects Enterprise Knowledge Discovery Assistant",
+    "text": "Enterprise document intelligence with hybrid search, reranking and source-grounded answers."
+  },
+  {
+    "id": 27,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "problem Enterprise Knowledge Discovery Assistant",
+    "text": "Teams need to find relevant technical knowledge across large document collections without manually searching through files."
+  },
+  {
+    "id": 28,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "solution architecture Enterprise Knowledge Discovery Assistant",
+    "text": "An automatically indexed knowledge assistant combines keyword and semantic retrieval, reranks passages, then provides LLM answers tied to the original evidence."
+  },
+  {
+    "id": 29,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "impact results business Enterprise Knowledge Discovery Assistant",
+    "text": "Automates indexing, makes enterprise information discoverable through plain-language questions, and makes answer quality measurable before releases."
+  },
+  {
+    "id": 30,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "stack technologies Enterprise Knowledge Discovery Assistant",
+    "text": "Python, FastAPI, LangChain, AWS Bedrock, OpenSearch Serverless, PGVector, S3, Lambda, SQS, RAGAS"
+  },
+  {
+    "id": 31,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "implementation architecture Enterprise Knowledge Discovery Assistant",
+    "text": "S3-triggered Lambda/SQS ingestion parses documents and enriches semantic chunks with metadata."
+  },
+  {
+    "id": 32,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "implementation architecture Enterprise Knowledge Discovery Assistant",
+    "text": "BM25 and dense vectors retrieve candidates from OpenSearch Serverless or PGVector; reranking prioritizes relevant passages."
+  },
+  {
+    "id": 33,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "implementation architecture Enterprise Knowledge Discovery Assistant",
+    "text": "Claude on Bedrock produces answers with source passages, with Bedrock Guardrails and Pydantic validation protecting outputs."
+  },
+  {
+    "id": 34,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "implementation architecture Enterprise Knowledge Discovery Assistant",
+    "text": "RAGAS evaluation against golden questions informs release decisions after changes to chunking, prompts or retrieval."
+  },
+  {
+    "id": 35,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "overview projects Support Ticket Resolution Agent",
+    "text": "Stateful LLM agent that classifies tickets, retrieves knowledge, uses tools and validates outputs."
+  },
+  {
+    "id": 36,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "problem Support Ticket Resolution Agent",
+    "text": "Enterprise support tickets require classification, contextual lookup and coordinated actions; provider throttling and malformed model outputs can interrupt automation."
+  },
+  {
+    "id": 37,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "solution architecture Support Ticket Resolution Agent",
+    "text": "A LangGraph workflow with shared state and validated tool results, supported by retry and fallback routing."
+  },
+  {
+    "id": 38,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "impact results business Support Ticket Resolution Agent",
+    "text": "Moves tickets toward resolution with less manual coordination, avoids forwarding malformed outputs, and helps teams investigate failures reliably."
+  },
+  {
+    "id": 39,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "stack technologies Support Ticket Resolution Agent",
+    "text": "Python, LangGraph, LangChain, FastAPI, AWS Bedrock, Azure OpenAI, Pydantic, Redis, CloudWatch, Pytest"
+  },
+  {
+    "id": 40,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "implementation architecture Support Ticket Resolution Agent",
+    "text": "Graph nodes classify tickets, retrieve related information, call required tools and check results with shared ticket context."
+  },
+  {
+    "id": 41,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "implementation architecture Support Ticket Resolution Agent",
+    "text": "Pydantic validates model responses into structured schemas; failed validation sends the step back for retry."
+  },
+  {
+    "id": 42,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "implementation architecture Support Ticket Resolution Agent",
+    "text": "Exponential backoff and fallback between Azure OpenAI and Bedrock maintain continuity during provider rate limits."
+  },
+  {
+    "id": 43,
+    "section": "ticket-agent",
+    "title": "Support Ticket Resolution Agent",
+    "tags": "implementation architecture Support Ticket Resolution Agent",
+    "text": "CloudWatch traces and token counts make failed ticket runs diagnosable at the graph-node level."
+  },
+  {
+    "id": 44,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "overview projects Conversational Search & Reporting Assistant",
+    "text": "Plain-language search and automated operational briefs with persistent conversation history."
+  },
+  {
+    "id": 45,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "problem Conversational Search & Reporting Assistant",
+    "text": "Engineers need to search technical manuals and operational logs, retain context across questions and produce standard incident reports."
+  },
+  {
+    "id": 46,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "solution architecture Conversational Search & Reporting Assistant",
+    "text": "Python backend services combine semantic indexing, conversational memory and scheduled ingestion workflows."
+  },
+  {
+    "id": 47,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "impact results business Conversational Search & Reporting Assistant",
+    "text": "Makes updated documents searchable without manual refreshes, supports multi-turn questions, and standardizes incident histories into operational briefs."
+  },
+  {
+    "id": 48,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "stack technologies Conversational Search & Reporting Assistant",
+    "text": "Python, FastAPI, Flask, LlamaIndex, OpenAI, AWS Bedrock, Pinecone, FAISS, DynamoDB, RDS PostgreSQL, EventBridge, Step Functions, Celery"
+  },
+  {
+    "id": 49,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "implementation architecture Conversational Search & Reporting Assistant",
+    "text": "Pandas and Lambda clean manuals and logs; OpenAI or Bedrock embeddings index the content in Pinecone or FAISS."
+  },
+  {
+    "id": 50,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "implementation architecture Conversational Search & Reporting Assistant",
+    "text": "DynamoDB and RDS PostgreSQL persist conversational state for returning users and follow-up questions."
+  },
+  {
+    "id": 51,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "implementation architecture Conversational Search & Reporting Assistant",
+    "text": "EventBridge, Step Functions and Celery automate batch ingestion and scheduled index refreshes."
+  },
+  {
+    "id": 52,
+    "section": "conversational-search",
+    "title": "Conversational Search & Reporting Assistant",
+    "tags": "implementation architecture Conversational Search & Reporting Assistant",
+    "text": "Prompt chains generate standardized operational briefs; CloudWatch and X-Ray profiling helps remove backend bottlenecks."
+  },
+  {
+    "id": 53,
+    "section": "knowledge-discovery",
+    "title": "Enterprise Knowledge Discovery Assistant",
+    "tags": "embedding generation vector indexing implementation",
+    "text": "Lambda parses incoming S3 documents. Semantic chunks are embedded and stored with source, type and section metadata in OpenSearch Serverless or PGVector."
+  },
+  {
+    "id": 54,
+    "section": "education",
+    "title": "Education",
+    "tags": "degree college academic",
+    "text": "Bachelor of Technology (B.Tech) · Electronics and Communication Engineering (ECE) · India"
+  },
+  {
+    "id": 55,
+    "section": "contact",
+    "title": "Contact",
+    "tags": "contact mail email phone mobile reach linkedin connect hire",
+    "text": "rajkumarv.careers@gmail.com · +91 79898 11261 · https://www.linkedin.com/in/raj-kumar-vankudoth"
+  },
+  {
+    "id": 56,
+    "section": "contact",
+    "title": "Portfolio repository",
+    "tags": "github repository code",
+    "text": "https://github.com/rajkumarvcareers/ai-engineer-portfolio"
+  },
+  {
+    "id": 57,
+    "section": "contact",
+    "title": "Resume",
+    "tags": "resume download cv",
+    "text": "Raj Kumar Vankudoth · Python, Generative AI & AWS Cloud Developer · PDF"
+  }
+]

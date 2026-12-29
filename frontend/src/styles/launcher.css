@@ -1,0 +1,76 @@
+#raj-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 1200;
+  color: white;
+  font:
+    600 15px/1.5 Arial,
+    sans-serif;
+}
+#raj-launcher[hidden] {
+  display: none !important;
+}
+#raj-launcher summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 48px;
+  background: linear-gradient(110deg, #43357d, #171731);
+  border: 1px solid #9685da;
+  padding: 10px 18px 10px 11px;
+  box-shadow: 0 6px 25px #10092b61;
+}
+#raj-launcher summary::-webkit-details-marker {
+  display: none;
+}
+#raj-launcher summary span {
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  background: radial-gradient(
+    circle at 32% 25%,
+    white,
+    #66ecff 8%,
+    #7565ff 38%,
+    #2d1568 68%,
+    #b197ff
+  );
+  box-shadow:
+    0 0 15px #9173ff73,
+    inset 0 0 4px white;
+}
+#raj-launcher summary:hover {
+  border-color: #d9d3ff;
+}
+#raj-launcher div {
+  position: absolute;
+  bottom: 65px;
+  right: 0;
+  width: min(280px, 90vw);
+  padding: 16px;
+  border-radius: 14px;
+  background: #181831;
+}
+#raj-launcher a {
+  text-decoration: underline;
+  color: #c9beff;
+}
+@media (max-width: 600px) {
+  #raj-launcher {
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  #raj-launcher summary {
+    padding: 8px 14px 8px 9px;
+  }
+  footer {
+    padding-bottom: 95px;
+  }
+  .art .controls {
+    left: 10%;
+    right: auto;
+  }
+}

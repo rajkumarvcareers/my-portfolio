@@ -1,0 +1,131 @@
+[
+  {
+    "symbol": "AI",
+    "title": "Generative AI &amp; LLMs",
+    "items": [
+      "RAG",
+      "LangChain",
+      "LangGraph",
+      "LlamaIndex",
+      "AWS Bedrock",
+      "Claude",
+      "Amazon Titan",
+      "Meta Llama",
+      "Azure OpenAI",
+      "OpenAI API",
+      "Hugging Face",
+      "Prompt engineering",
+      "Agentic workflows",
+      "Guardrails"
+    ]
+  },
+  {
+    "symbol": "PY",
+    "title": "Python &amp; Backend",
+    "items": [
+      "Python",
+      "FastAPI",
+      "Flask",
+      "Django",
+      "REST APIs",
+      "AsyncIO",
+      "Celery",
+      "Redis",
+      "Pydantic",
+      "SQLAlchemy",
+      "SQL",
+      "Bash / Shell"
+    ]
+  },
+  {
+    "symbol": "AWS",
+    "title": "AWS &amp; Cloud",
+    "items": [
+      "SageMaker",
+      "Lambda",
+      "ECS Fargate",
+      "EKS",
+      "S3",
+      "API Gateway",
+      "SQS / SNS",
+      "Step Functions",
+      "EventBridge",
+      "DynamoDB",
+      "RDS",
+      "IAM",
+      "CloudWatch",
+      "X-Ray",
+      "Secrets Manager",
+      "ElastiCache",
+      "EC2"
+    ]
+  },
+  {
+    "symbol": "DB",
+    "title": "Vector Search &amp; Databases",
+    "items": [
+      "OpenSearch Serverless",
+      "Qdrant",
+      "Pinecone",
+      "FAISS",
+      "PGVector",
+      "BM25",
+      "Dense embeddings",
+      "Cross-encoder reranking",
+      "PostgreSQL",
+      "MySQL",
+      "DynamoDB",
+      "Redis"
+    ]
+  },
+  {
+    "symbol": "CI",
+    "title": "DevOps &amp; Infrastructure",
+    "items": [
+      "Docker",
+      "Terraform",
+      "AWS CDK",
+      "GitHub Actions",
+      "CI/CD",
+      "Git",
+      "GitHub"
+    ]
+  },
+  {
+    "symbol": "QA",
+    "title": "Testing &amp; Evaluation",
+    "items": [
+      "RAGAS",
+      "Pytest",
+      "Moto",
+      "FastAPI TestClient",
+      "Postman",
+      "Golden datasets",
+      "API contract tests"
+    ]
+  },
+  {
+    "symbol": "ETL",
+    "title": "Data Handling &amp; NLP",
+    "items": [
+      "Pandas",
+      "Boto3",
+      "OpenPyXL",
+      "PyMuPDF",
+      "Unstructured",
+      "Scikit-learn"
+    ]
+  },
+  {
+    "symbol": "ENG",
+    "title": "Engineering Practices",
+    "items": [
+      "Agile Scrum",
+      "Code reviews",
+      "Swagger API documentation",
+      "Prompt versioning",
+      "Operational runbooks",
+      "Production troubleshooting"
+    ]
+  }
+]

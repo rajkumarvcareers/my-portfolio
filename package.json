@@ -1,0 +1,21 @@
+{
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  },
+  "name": "raj-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.20"
+  },
+  "scripts": {
+    "build": "node --env-file-if-exists=.env --import tsx scripts/build.js",
+    "dev": "npm run build && python -m uvicorn backend.main:app --host 127.0.0.1 --port 8787",
+    "check": "tsc && node --import tsx --test tests/retrieval.test.js && python -m pytest -q",
+    "test": "npm run build && npm run check && node tests/browser.js",
+    "visual": "npm run build && node tests/visual.js"
+  }
+}

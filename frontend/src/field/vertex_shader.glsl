@@ -1,5 +1,5 @@
 attribute vec3 p; attribute vec4 info;
- uniform float t,scroll,dpr,light;uniform vec2 mouse;
+ uniform float t,scroll,dpr,light; uniform mediump float line;uniform vec2 mouse;
  varying vec4 tint;
  mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
  void main(){
@@ -15,6 +15,25 @@ attribute vec3 p; attribute vec4 info;
  float pulse=pow(max(0.,cos(info.y*3.-t*1.6+q.z*3.)),18.);
  float nearZ=clamp(.58+.56*q.z,.17,1.);
  gl_PointSize=max(1.,info.z*dpr*(.68+.59*nearZ+.35*pulse));
+ if (light > .5) {
+   // Depth and the existing traveling pulse describe the lighting.
+   float depth = smoothstep(.12, 1., nearZ);
+   vec3 flow = vec3(.015, .50, .64);
+   if (line > .5) {
+     tint = vec4(mix(vec3(.33,.34,.88), flow, pulse),
+                 .12 + .19 * depth + .23 * pulse);
+   } else {
+     float hub = step(.99, info.w);
+     float strand = clamp(.44 - pos.x*.58 + pos.y*.38 + .18*(info.x-.5), 0., 1.);
+     vec3 ink = mix(vec3(.10,.32,.88), vec3(.45,.16,.86), strand);
+     ink = mix(ink, vec3(.22,.15,.70), .52 * hub);
+     ink = mix(ink, flow, smoothstep(.08,.90,pulse));
+     float alpha = info.w * (.39 + .71*depth) + .21*hub + .24*pulse*info.w;
+     gl_PointSize = max(1.35, info.z*dpr*(.97 + .46*depth + .31*pulse));
+     tint = vec4(ink, min(.98, alpha));
+   }
+   return;
+ }
  vec3 color=mix(vec3(.24,.48,1.),vec3(.71,.33,1.),clamp(.46-pos.x*.61+pos.y*.47,0.,1.));
  color=mix(color,vec3(.61,.96,1.),.51*info.x*info.x);
  color+=.38*pulse+max(info.z-1.6,0.)*.46;

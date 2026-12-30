@@ -4,32 +4,58 @@ export function paintField(canvas, motion, mobile, { points, edges }) {
   canvas.replaceWith(c);
   c.width = c.height = 960;
   let ctx = c.getContext('2d');
-  ctx.translate(480, 480);
-  ctx.rotate(-0.43);
-  for (let i = 0; i < points.length; i += 7) {
-    ctx.globalAlpha = Math.min(1, points[i + 6] * (mobile ? 1.24 : 1));
-    ctx.fillStyle = points[i + 3] > 0.5 ? '#ac86ff' : '#669aff';
-    ctx.fillRect(
-      points[i] * 375,
-      (points[i + 1] * 0.8 + points[i + 2] * 0.6) * 375,
-      points[i + 5] * (mobile ? 1.93 : 1.35),
-      points[i + 5] * (mobile ? 1.93 : 1.35),
-    );
-  }
-  ctx.globalAlpha = 0.32;
-  ctx.strokeStyle = '#beb5ff';
-  ctx.lineWidth = 1;
   const xy = (i) => [edges[i] * 375, (edges[i + 1] * 0.8 + edges[i + 2] * 0.6) * 375];
-  ctx.beginPath();
-  for (let i = 0; i < edges.length; i += 14) {
-    ctx.moveTo(...xy(i));
-    ctx.lineTo(...xy(i + 7));
-  }
-  ctx.stroke();
   const layer = c.cloneNode();
-  layer.getContext('2d').drawImage(c, 0, 0);
-  ctx.resetTransform();
-  ctx.globalAlpha = 1;
+  const cache = layer.getContext('2d');
+  const themes = {
+    dark: {
+      primary: '#669aff',
+      secondary: '#ac86ff',
+      line: '#beb5ff',
+      flow: '#effaff',
+      shadow: '#927bff',
+      blur: 8,
+    },
+    light: {
+      primary: '#2563eb',
+      secondary: '#7c3aed',
+      line: '#5457dc',
+      flow: '#037e9a',
+      shadow: '#4338ca45',
+      blur: 2,
+    },
+  };
+  let palette;
+  function rebuild(light) {
+    palette = light ? themes.light : themes.dark;
+    const scale = (mobile ? 1.93 : 1.35) * (light ? 1.18 : 1);
+    ctx.clearRect(0, 0, 960, 960);
+    ctx.translate(480, 480);
+    ctx.rotate(-0.43);
+    for (let i = 0; i < points.length; i += 7) {
+      ctx.globalAlpha = Math.min(1, points[i + 6] * (light ? 1.35 : mobile ? 1.24 : 1));
+      ctx.fillStyle = points[i + 3] > 0.5 ? palette.secondary : palette.primary;
+      ctx.fillRect(
+        points[i] * 375,
+        (points[i + 1] * 0.8 + points[i + 2] * 0.6) * 375,
+        points[i + 5] * scale,
+        points[i + 5] * scale,
+      );
+    }
+    ctx.globalAlpha = light ? 0.38 : 0.32;
+    ctx.strokeStyle = palette.line;
+    ctx.lineWidth = light ? 1.45 : 1;
+    ctx.beginPath();
+    for (let i = 0; i < edges.length; i += 14) {
+      ctx.moveTo(...xy(i));
+      ctx.lineTo(...xy(i + 7));
+    }
+    ctx.stroke();
+    cache.clearRect(0, 0, 960, 960);
+    cache.drawImage(c, 0, 0);
+    ctx.resetTransform();
+    ctx.globalAlpha = 1;
+  }
   let visible = true,
     frame,
     time = 0,
@@ -45,6 +71,8 @@ export function paintField(canvas, motion, mobile, { points, edges }) {
   c.style.transition = 'transform .45s ease-out';
   function paint(now = 0) {
     cancelAnimationFrame(frame);
+    const light = document.documentElement.dataset.theme === 'light';
+    if (palette !== (light ? themes.light : themes.dark)) rebuild(light);
     if (!visible || document.hidden || !motion.on) return;
     frame = requestAnimationFrame(paint);
     if (now - prev < 48) return;
@@ -63,9 +91,9 @@ export function paintField(canvas, motion, mobile, { points, edges }) {
     ctx.save();
     ctx.translate(480, 480);
     ctx.rotate(-0.43);
-    ctx.fillStyle = '#effaff';
-    ctx.shadowColor = '#927bff';
-    ctx.shadowBlur = 8;
+    ctx.fillStyle = palette.flow;
+    ctx.shadowColor = palette.shadow;
+    ctx.shadowBlur = palette.blur;
     for (let i = 0; i < edges.length; i += 14 * 9) {
       const [a, b] = xy(i),
         [d, e] = xy(i + 7),

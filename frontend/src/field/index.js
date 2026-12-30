@@ -73,8 +73,15 @@ export function render(canvas, motion) {
     if (motion.on && now) t += Math.min(0.05, (now - last) / 1000);
     last = now;
     let light = +(document.documentElement.dataset.theme === 'light');
-    gl.blendFunc(gl.SRC_ALPHA, light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
-    gl.clearColor(light, light, light, 0);
+    if (light) {
+      // Composite once onto a cool, opaque ground. The existing radial
+      // mask blends the edges into the hero without squaring point alpha.
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(242 / 255, 244 / 255, 1, 1);
+    } else {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.clearColor(0, 0, 0, 0);
+    }
     gl.clear(gl.COLOR_BUFFER_BIT);
     x += (tx - x) * 0.065;
     y += (ty - y) * 0.065;

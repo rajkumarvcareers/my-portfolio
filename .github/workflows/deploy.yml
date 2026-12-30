@@ -25,10 +25,48 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+      - name: Validate AWS deployment variables
+        shell: bash
+        env:
+          ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          REGION: ${{ vars.AWS_REGION }}
+          SECRET_ARN: ${{ vars.SECRET_ARN }}
+        run: |
+          if [[ ! "$ROLE_ARN" =~ ^arn:aws:iam::495392543369:role/[^[:space:]]+$ ]]; then
+            echo "::error::AWS_ROLE_ARN must identify the GitHub deployment role in 495392543369. Check production environment overrides."
+            exit 1
+          fi
+          if [[ "$REGION" != "ap-south-1" ]]; then
+            echo "::error::Set AWS_REGION to ap-south-1."
+            exit 1
+          fi
+          if [[ ! "$SECRET_ARN" =~ ^arn:aws:secretsmanager:ap-south-1:495392543369:secret:[A-Za-z0-9/_+=.@-]+-[a-zA-Z0-9]{6}$ ]]; then
+            echo "::error::Set SECRET_ARN to the full Mumbai secret ARN from the new account."
+            exit 1
+          fi
+      - name: Show the exact GitHub OIDC subject for IAM trust checks
+        shell: bash
+        run: |
+          python3 - <<'PYTHON'
+          import os, json, urllib.request, base64
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com"
+          req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          with urllib.request.urlopen(req, timeout=15) as response:
+              encoded = json.load(response)["value"].split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+          print("GitHub OIDC subject", claims["sub"])
+          PYTHON
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+      - name: Verify project account before deployment
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          if [[ "$account" != "495392543369" ]]; then
+            echo "::error::Check AWS_ROLE_ARN. Deployment requires the portfolio project account."
+            exit 1
+          fi
       - uses: aws-actions/setup-sam@v2
       - run: sam validate --lint && sam build
       - name: Deploy API
@@ -38,7 +76,16 @@ jobs:
           SITE_ORIGINS: ${{ vars.SITE_ORIGINS }}
         run: |
           test -n "$SECRET_ARN" && test -n "$STACK_NAME" && test -n "$SITE_ORIGINS" || exit 1
-          sam deploy --stack-name "$STACK_NAME" --resolve-image-repos --resolve-s3 --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset --parameter-overrides "SecretArn=$SECRET_ARN" "SiteOrigins=$SITE_ORIGINS" Retrieval=lexical
+          test "$STACK_NAME" = raj-portfolio-api && test "$AWS_REGION" = ap-south-1 || exit 1
+          sam deploy --stack-name "$STACK_NAME" --image-repository 495392543369.dkr.ecr.ap-south-1.amazonaws.com/raj-portfolio-api --s3-bucket raj-portfolio-artifacts-495392543369-ap-south-1 --s3-prefix portfolio --no-fail-on-empty-changeset --parameter-overrides "SecretArn=$SECRET_ARN" "SiteOrigins=$SITE_ORIGINS" Retrieval=lexical
+      - name: Show FastAPI endpoint and check health
+        env:
+          STACK_NAME: ${{ vars.STACK_NAME }}
+        run: |
+          endpoint=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" --query "Stacks[0].Outputs[?OutputKey=='ChatEndpoint'].OutputValue | [0]" --output text)
+          [[ "$endpoint" =~ ^https://[a-z0-9]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com/api/chat$ ]] || exit 1
+          echo "Set CHAT_API_URL to \`$endpoint\`" >> "$GITHUB_STEP_SUMMARY"
+          curl -fsS --retry 3 --max-time 30 "${endpoint%/chat}/health" | jq -e '.ok == true'
   pages:
     needs: checks
     if: inputs.target == 'pages' && github.ref == 'refs/heads/main'

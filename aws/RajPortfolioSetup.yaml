@@ -1,0 +1,57 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: One-time private deployment resources for Raj portfolio in Mumbai
+Parameters:
+  SecretArn:
+    Type: String
+    Description: ARN of the existing Secrets Manager secret, never the key value
+    AllowedPattern: 'arn:aws:secretsmanager:ap-south-1:495392543369:secret:.+'
+Resources:
+  Artifacts:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: raj-portfolio-artifacts-495392543369-ap-south-1
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  Images:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: raj-portfolio-api
+      RepositoryPolicyText:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: LambdaECRImageRetrievalPolicy
+            Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: [ecr:BatchGetImage, ecr:GetDownloadUrlForLayer]
+            Condition:
+              ArnLike:
+                aws:SourceArn: 'arn:aws:lambda:ap-south-1:495392543369:function:raj-portfolio-api-RajChat-*'
+  Runtime:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: RajPortfolioLambdaRuntime
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: PortfolioRuntime
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref SecretArn
+              - Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: 'arn:aws:dynamodb:ap-south-1:495392543369:table/raj-portfolio-api-Limits-*'
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: 'arn:aws:logs:ap-south-1:495392543369:log-group:/aws/lambda/raj-portfolio-api-RajChat-*'

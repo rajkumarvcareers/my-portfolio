@@ -3,6 +3,7 @@ Transform: AWS::Serverless-2016-10-31
 Parameters:
   SecretArn:
     Type: String
+    AllowedPattern: 'arn:aws:secretsmanager:ap-south-1:495392543369:secret:.+'
     Description: ARN of a Secrets Manager secret containing the raw API key
   SiteOrigins:
     Type: String
@@ -45,14 +46,7 @@ Resources:
       Architectures: [x86_64]
       Timeout: 28
       MemorySize: 1536
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: secretsmanager:GetSecretValue
-              Resource: !Ref SecretArn
-            - Effect: Allow
-              Action: dynamodb:UpdateItem
-              Resource: !GetAtt Limits.Arn
+      Role: arn:aws:iam::495392543369:role/RajPortfolioLambdaRuntime
       Environment:
         Variables:
           QUOTA_TABLE: !Ref Limits

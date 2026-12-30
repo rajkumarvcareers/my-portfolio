@@ -62,7 +62,18 @@ def create_app(settings: Settings, transport=None):
     )
     catalog = Catalog(read_passages())
     if settings.retrieval == "hybrid":
-        catalog.load_dense(DATA / "embeddings.json", settings.embedding_model)
+        try:
+            catalog.load_dense(DATA / "embeddings.json", settings.embedding_model)
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            OverflowError,
+            AttributeError,
+        ):
+            log.warning('{"event":"invalid_dense_index","fallback":"lexical"}')
     graph = compile_graph(
         catalog, Provider(settings, transport), Budget(settings.quota_table)
     )
@@ -83,12 +94,19 @@ def create_app(settings: Settings, transport=None):
                 "done": True,
                 "model": answer.model,
                 "ranking": state["ranking"],
+                "retrieval_ms": state["retrieval_ms"],
                 "ms": round((time.monotonic() - start) * 1000),
                 "tokens": answer.tokens,
             }
             log.info(
                 json.dumps(
-                    {"event": "chat", "ms": metrics["ms"], "tokens": answer.tokens}
+                    {
+                        "event": "chat",
+                        "ranking": state["ranking"],
+                        "retrieval_ms": state["retrieval_ms"],
+                        "ms": metrics["ms"],
+                        "tokens": answer.tokens,
+                    }
                 )
             )
             events = [

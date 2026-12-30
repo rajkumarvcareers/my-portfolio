@@ -21,15 +21,18 @@
     <summary>Explore case study <span aria-hidden="true">+</span></summary>
     <div class="case-body">
       <div>
-        <h4>Problem</h4>
+        <h4>Business problem</h4>
         <p>Engineers need to search technical manuals and operational logs, retain context across questions and produce standard incident reports.</p>
       </div>
       <div>
-        <h4>Solution</h4>
+        <h4>Engineering objective</h4><p>Turn scattered operational records into searchable histories and consistent incident briefs.</p>
+      </div>
+      <div><h4>My contribution</h4><p>I implemented scheduled indexing, conversation memory and the prompt chain that summarizes incidents.</p></div>
+      <div><h4>Technical solution</h4>
         <p>Python backend services combine semantic indexing, conversational memory and scheduled ingestion workflows.</p>
       </div>
       <div class="case-wide">
-        <h4>Technical implementation</h4>
+        <h4>Architecture decisions and challenges</h4>
         <ul>
           <li>Pandas and Lambda clean manuals and logs; OpenAI or Bedrock embeddings index the content in Pinecone or FAISS.</li>
           <li>DynamoDB and RDS PostgreSQL persist conversational state for returning users and follow-up questions.</li>
@@ -38,8 +41,8 @@
         </ul>
       </div>
       <div class="case-wide">
-        <h4>Impact</h4>
-        <p>Makes updated documents searchable without manual refreshes, supports multi-turn questions, and standardizes incident histories into operational briefs.</p>
+        <h4>Business impact</h4>
+        <p>Engineers can ask follow-up questions without reconstructing earlier context. Scheduled updates keep manuals searchable and give teams a common format for incident reviews.</p>
       </div>
       <div class="case-wide">
         <h4>Technology stack</h4>

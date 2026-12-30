@@ -7,6 +7,7 @@
       <p class="project-desc">Enterprise document intelligence with hybrid search, reranking and source-grounded answers.</p>
       <div class="chips"><span>Python</span><span>FastAPI</span><span>LangChain</span><span>AWS Bedrock</span><span>OpenSearch Serverless</span>
       </div>
+      <a class="button secondary lab-cta" href="./lab/">Explore 3D RAG System</a>
     </div>
     <div class="project-visual"><span class="mono subtle">IMPLEMENTATION FLOW</span>
       <div class="project-diagram" aria-label="Simplified project implementation flow">
@@ -21,15 +22,18 @@
     <summary>Explore case study <span aria-hidden="true">+</span></summary>
     <div class="case-body">
       <div>
-        <h4>Problem</h4>
+        <h4>Business problem</h4>
         <p>Teams need to find relevant technical knowledge across large document collections without manually searching through files.</p>
       </div>
       <div>
-        <h4>Solution</h4>
+        <h4>Engineering objective</h4><p>Help teams check an answer against its source without searching files individually.</p>
+      </div>
+      <div><h4>My contribution</h4><p>I built the ingestion and retrieval pipeline and used RAGAS to compare changes against a set of reference questions.</p></div>
+      <div><h4>Technical solution</h4>
         <p>An automatically indexed knowledge assistant combines keyword and semantic retrieval, reranks passages, then provides LLM answers tied to the original evidence.</p>
       </div>
       <div class="case-wide">
-        <h4>Technical implementation</h4>
+        <h4>Architecture decisions and challenges</h4>
         <ul>
           <li>S3-triggered Lambda/SQS ingestion parses documents and enriches semantic chunks with metadata.</li>
           <li>BM25 and dense vectors retrieve candidates from OpenSearch Serverless or PGVector; reranking prioritizes relevant passages.</li>
@@ -38,8 +42,8 @@
         </ul>
       </div>
       <div class="case-wide">
-        <h4>Impact</h4>
-        <p>Automates indexing, makes enterprise information discoverable through plain-language questions, and makes answer quality measurable before releases.</p>
+        <h4>Business impact</h4>
+        <p>New documents become searchable automatically. Teams can inspect the supporting text and compare answer quality before releasing a change.</p>
       </div>
       <div class="case-wide">
         <h4>Technology stack</h4>

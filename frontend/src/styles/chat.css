@@ -198,7 +198,8 @@ article {
 .answer {
   white-space: pre-wrap;
 }
-.answer a {
+.sources a {
+  color: #89e6ff;
   display: block;
   font-size: 13px;
   margin-bottom: 9px;

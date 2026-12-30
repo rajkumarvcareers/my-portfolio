@@ -23,6 +23,7 @@ async def build():
                 "model": settings.embedding_model,
                 "corpus": fingerprint(rows),
                 "vectors": vectors,
+                "dimensions": len(vectors[0]),
             }
         )
     )

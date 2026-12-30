@@ -1279,3 +1279,11 @@ footer {
     animation-delay: 0.12s;
   }
 }
+
+.lab-link { white-space: nowrap; color: var(--text); }
+.project-info .lab-cta { display: inline-flex; margin-top: 16px; font-size: 14px; }
+@media (min-width:951px) and (max-width:1220px) {
+  .nav-shell nav { gap: 10px; }
+  .nav-shell nav a { font-size: 12px; }
+  .nav-shell { gap: 10px; }
+}

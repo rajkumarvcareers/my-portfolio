@@ -3,6 +3,7 @@
 !backend/*.py
 !knowledge_base/
 !knowledge_base/portfolio.json
+!knowledge_base/employment.json
 !knowledge_base/embeddings.json
 !requirements.txt
 !package.json

@@ -24,7 +24,7 @@ The image serves the frontend and API together. The public URL defaults to https
    ```
    Choose a new stack name, for example raj-chat-staging. Set SecretArn to the ARN. SiteOrigins takes comma-separated origins with schemes and no trailing slash or repository path. For a GitHub preview include https://rajkumarvcareers.github.io. The custom domain defaults cover https://rajkumarv.in and https://www.rajkumarv.in. Leave Retrieval at lexical for the first test. Review generated resources, IAM permissions and charges before confirming. The API is public.
 4. Copy the ChatEndpoint stack output. GET /api/health on that host should return an ok flag. To exercise the actual provider, run the smoke script from the README with the HTTPS chat endpoint and the allowed site origin. Check the full browser flow as well. The model must be available to the key's project. Cold starts and API timeouts can cause local fallback.
-5. For optional hybrid mode, generate knowledge_base/embeddings.json locally before sam build and select hybrid at deploy time. Ensure the same model and corpus are used on both sides. The generated data is ignored by Git. The included GitHub workflow deploys lexical mode.
+5. For optional hybrid mode, generate knowledge_base/embeddings.json locally before sam build and select hybrid at deploy time. Ensure the same model and corpus are used on both sides. The generated data is ignored by Git. See [release settings](audit-release.md) for the checked index workflow and lexical fallback.
 
 ## GitHub Pages
 

@@ -116,6 +116,8 @@ export function projects() {
     });
     nodes[0].click();
     const details = card.querySelector('details');
-    card.querySelector('.project-info').onclick = () => (details.open = !details.open);
+    card.querySelector('.project-info').onclick = (event) => {
+      if (!event.target.closest('a')) details.open = !details.open;
+    };
   });
 }

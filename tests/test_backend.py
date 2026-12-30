@@ -1,5 +1,6 @@
 import asyncio
 import json
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -199,12 +200,12 @@ def test_hybrid(tmp_path, monkeypatch):
         return complete("Career [8]")
 
     response = call(
-        create_app(config, httpx.MockTransport(mock)), {"q": "Summarize his experience"}
+        create_app(config, httpx.MockTransport(mock)), {"q": "What about Python APIs?"}
     )
     assert response.is_success and "FAISS hybrid" in response.text
     file.write_text(file.read_text().replace(config.embedding_model, "other"))
-    with pytest.raises(ValueError):
-        create_app(config)
+    # A stale index must not take down the entire API.
+    assert create_app(config)
 
 
 def test_gateway():
@@ -263,6 +264,112 @@ def test_hybrid_fallback(tmp_path, monkeypatch):
         return complete("Career [8]")
 
     response = call(
-        create_app(config, httpx.MockTransport(mock)), {"q": "Summarize his experience"}
+        create_app(config, httpx.MockTransport(mock)), {"q": "What about Python APIs?"}
     )
     assert response.is_success and "FAISS lexical" in response.text
+
+
+CASES = json.loads((Path(__file__).with_name("queries.json")).read_text())
+
+
+@pytest.mark.parametrize("case", CASES[:12])
+def test_jobs(catalog, case):
+    q, labels, *prev = case
+    rows = catalog.candidates(Question(q=q, prev=prev[0] if prev else ""))[:3]
+    expected = 8 if 8 in labels else 13 if 13 in labels else 2
+    assert rows[0].id == expected
+    assert len(rows) >= 2 and all(r.id in labels for r in rows[1:])
+
+    def mock(req):
+        payload = json.loads(req.content)
+        assert [r["id"] for r in json.loads(payload["input"])["evidence"]] == [
+            r.id for r in rows
+        ]
+        return complete(f"Test [{expected}]")
+
+    result = call(
+        create_app(settings(), httpx.MockTransport(mock)),
+        {"q": q, "prev": prev[0] if prev else ""},
+    )
+    assert result.status_code == 200 and "Metadata" in result.text
+
+
+def test_bad_index_and_query(tmp_path, catalog):
+    file = tmp_path / "index.json"
+    for vectors in ([], [[0, 0]] * 54, [[1, 0]] * 53 + [[1]], [[float("nan")]] * 54):
+        file.write_text(
+            json.dumps(
+                dict(model="x", vectors=vectors, corpus=fingerprint(catalog.docs))
+            )
+        )
+        with pytest.raises(ValueError):
+            catalog.load_dense(file, "x")
+    from backend.retrieval import Vectors
+
+    with pytest.raises(ValueError):
+        Vectors([[1, 0]]).rank([1])
+
+
+def test_invalid_index_keeps_generation(tmp_path, monkeypatch):
+    monkeypatch.setattr("backend.main.DATA", tmp_path)
+    config = settings().model_copy(update={"retrieval": "hybrid"})
+    for data in (None, "{", "{}"):
+        if data:
+            (tmp_path / "embeddings.json").write_text(data)
+        result = call(create_app(config, httpx.MockTransport(lambda req: complete())))
+        assert result.status_code == 200
+
+
+def test_reject_verbatim():
+    row = read_passages()[0]
+    assert (
+        call(
+            create_app(
+                settings(), httpx.MockTransport(lambda req: complete(row.text + " [1]"))
+            )
+        ).status_code
+        == 502
+    )
+
+
+@pytest.mark.parametrize("shape", [[1, 2, 3], [0, 0]])
+def test_query_dimension_and_metadata_skip(tmp_path, monkeypatch, shape):
+    docs = read_passages()
+    config = settings().model_copy(update={"retrieval": "hybrid"})
+    (tmp_path / "embeddings.json").write_text(
+        json.dumps(
+            {
+                "model": config.embedding_model,
+                "corpus": fingerprint(docs),
+                "dimensions": 2,
+                "vectors": [[1, 0]] * len(docs),
+            }
+        )
+    )
+    monkeypatch.setattr("backend.main.DATA", tmp_path)
+    calls = []
+
+    def mock(req):
+        calls.append(req.url.path)
+        if req.url.path.endswith("embeddings"):
+            return httpx.Response(
+                200, json={"data": [{"index": 0, "embedding": shape}]}
+            )
+        row = json.loads(json.loads(req.content)["input"])["evidence"][0]
+        return complete(f"Example [{row['id']}]")
+
+    app = create_app(config, httpx.MockTransport(mock))
+    assert "Metadata" in call(app, {"q": "Current role?"}).text
+    assert "FAISS lexical" in call(app, {"q": "Explain RAG architecture"}).text
+    assert sum(x.endswith("embeddings") for x in calls) == 1
+
+
+def test_metadata_fusion_boundary(catalog):
+    from backend.retrieval import Vectors
+
+    cat = Catalog(catalog.docs)
+    cat.dense = Vectors([[1, 0] if d.id in [8, 43] else [0, 1] for d in cat.docs])
+    rows = cat.candidates(Question(q="Explain the ticket agent"))
+    ranked = cat.fuse(rows, [1, 0])
+    assert any(r.id == 43 for r in ranked)
+    assert all(r.section == "ticket-agent" for r in ranked)

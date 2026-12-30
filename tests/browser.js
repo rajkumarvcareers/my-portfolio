@@ -75,7 +75,7 @@ try {
     await at('#raj-launcher summary').click();
     await at('#suggest button').first().click();
     await at('.again').waitFor();
-    assert.match(await at('#log').innerText(), /AI unavailable/);
+    assert.match(await at('#state').innerText(), /AI unavailable/);
     await at('.again').click();
     await page.getByText('Regenerate', { exact: true }).waitFor();
     assert.equal(await at('#log script').count(), 0);

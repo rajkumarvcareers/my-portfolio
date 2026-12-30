@@ -68,6 +68,31 @@ jobs:
             exit 1
           fi
       - uses: aws-actions/setup-sam@v2
+      - name: Select retrieval and verify private index artifact
+        env:
+          INDEX_SHA: ${{ vars.EMBEDDING_INDEX_SHA256 }}
+          MODE: ${{ vars.RETRIEVAL }}
+        shell: bash
+        run: |
+          mode=lexical
+          case "$MODE" in
+            hybrid|auto|"")
+              if [[ "$INDEX_SHA" =~ ^[a-f0-9]{64}$ ]]; then
+                target=knowledge_base/embeddings.json
+                if aws s3 cp "s3://raj-portfolio-artifacts-495392543369-ap-south-1/portfolio/index/$INDEX_SHA.json" "$target" --only-show-errors &&
+                   echo "$INDEX_SHA  $target" | sha256sum --check; then
+                  mode=hybrid
+                else
+                  rm -f "$target"
+                  echo "::warning::Index unavailable or checksum failed. Using lexical."
+                fi
+              elif [[ "$MODE" == hybrid ]]; then
+                echo "::warning::Missing embedding index digest. Using lexical."
+              fi ;;
+            lexical) ;;
+            *) echo "::error::Invalid retrieval setting"; exit 1 ;;
+          esac
+          echo "INDEX_MODE=$mode" >> "$GITHUB_ENV"
       - run: sam validate --lint && sam build
       - name: Deploy API
         env:
@@ -77,7 +102,7 @@ jobs:
         run: |
           test -n "$SECRET_ARN" && test -n "$STACK_NAME" && test -n "$SITE_ORIGINS" || exit 1
           test "$STACK_NAME" = raj-portfolio-api && test "$AWS_REGION" = ap-south-1 || exit 1
-          sam deploy --stack-name "$STACK_NAME" --image-repository 495392543369.dkr.ecr.ap-south-1.amazonaws.com/raj-portfolio-api --s3-bucket raj-portfolio-artifacts-495392543369-ap-south-1 --s3-prefix portfolio --no-fail-on-empty-changeset --parameter-overrides "SecretArn=$SECRET_ARN" "SiteOrigins=$SITE_ORIGINS" Retrieval=lexical
+          sam deploy --stack-name "$STACK_NAME" --image-repository 495392543369.dkr.ecr.ap-south-1.amazonaws.com/raj-portfolio-api --s3-bucket raj-portfolio-artifacts-495392543369-ap-south-1 --s3-prefix portfolio --no-fail-on-empty-changeset --parameter-overrides "SecretArn=$SECRET_ARN" "SiteOrigins=$SITE_ORIGINS" "Retrieval=$INDEX_MODE"
       - name: Show FastAPI endpoint and check health
         env:
           STACK_NAME: ${{ vars.STACK_NAME }}

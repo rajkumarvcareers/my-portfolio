@@ -64,18 +64,21 @@ export function mountChat() {
   host.onkeydown = (event) => {
     if (event.key === 'Escape') toggle(false);
   };
+  const notice = endpoint
+    ? 'Eligible questions may go to OpenAI. Public info only.'
+    : 'Local search · Tab memory only';
   get('#erase').onclick = () => {
     request?.abort();
     silence();
     topics.length = 0;
+    get('#state').textContent = 'Portfolio sources';
+    get('#privacy').textContent = notice;
     log.replaceChildren();
     get('section').hidden = false;
     input.value = '';
   };
   get('#state').textContent = endpoint ? 'Portfolio sources' : 'Local search · No LLM';
-  get('#privacy').textContent = endpoint
-    ? 'Sent to AI provider · Public info only'
-    : 'Local search · Tab memory only';
+  get('#privacy').textContent = notice;
   input.maxLength = 3000;
   input.placeholder = 'Ask about Raj’s work…';
   for (const question of suggestions) button(get('#suggest'), question, () => ask(question));
@@ -86,6 +89,7 @@ export function mountChat() {
       topics.pop();
       log.lastElementChild?.remove();
     }
+    get('#privacy').textContent = notice;
     request = new AbortController();
     const { signal } = request;
     get('section').hidden = true;
@@ -112,7 +116,14 @@ export function mountChat() {
       signal.throwIfAborted();
       get('#state').textContent = result.metrics
         ? 'OpenAI · Portfolio sources'
-        : 'Local search · No LLM';
+        : result.attempted
+          ? 'AI unavailable · Local search'
+          : 'Local search · No LLM';
+      get('#privacy').textContent = result.metrics
+        ? 'Answered by OpenAI using profile evidence'
+        : result.attempted
+          ? 'AI request attempted · Showing local results'
+          : 'Answered locally · No AI request';
       log.querySelectorAll('.again').forEach((node) => node.remove());
       display(
         turn,
@@ -121,7 +132,32 @@ export function mountChat() {
         () => toggle(false),
         () => ask(question, true),
       );
-      topics.push(isComparison(question) ? '' : question);
+      const employers = [...result.rows, ...(result.anchor ? [result.anchor] : [])].filter((row) =>
+        row.tags.startsWith('career'),
+      );
+      const anchor = employers.length === 1 ? employers[0] : null;
+      const project = new Set(
+        result.rows
+          .filter((row) =>
+            ['knowledge-discovery', 'ticket-agent', 'conversational-search'].includes(row.section),
+          )
+          .map((row) => row.section),
+      );
+      topics.push(
+        isComparison(question)
+          ? ''
+          : anchor
+            ? anchor.title
+            : project.size === 1
+              ? {
+                  'knowledge-discovery': 'RAG',
+                  'ticket-agent': 'Ticket agent',
+                  'conversational-search': 'Conversational search',
+                }[[...project][0]]
+              : result.metrics && !employers.length
+                ? question
+                : '',
+      );
       if (topics.length > 10) topics.shift();
     } catch {
       box.textContent = signal.aborted

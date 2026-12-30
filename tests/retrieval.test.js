@@ -51,3 +51,17 @@ test('local lab steps and no-match behavior', () => {
   for (let i = 0; i < 8; i++) empty.next();
   assert.match(empty.data.answer, /Insufficient/);
 });
+
+import jobs from './queries.json' with { type: 'json' };
+for (const [q, ids, prev] of jobs.slice(0, 12))
+  test('job ' + q, () => {
+    const rows = search(q, prev).rows;
+    assert.equal(rows[0].id, ids.includes(8) ? 8 : ids.includes(13) ? 13 : 2);
+    assert(rows.length >= 2 && rows.slice(1).every((r) => ids.includes(r.id)));
+  });
+test('context and scope', () => {
+  assert.equal(search('Technical details', 'Ticket agent').rows[0].section, 'ticket-agent');
+  assert.equal(search('Explain his project').tool, 'clarify');
+  assert.equal(search('what information about Raj is unavailable').rows.length, 0);
+  assert.equal(search('What about his current duties?', 'Wipro').rows[0].id, 2);
+});

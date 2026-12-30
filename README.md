@@ -18,7 +18,7 @@ Open http://127.0.0.1:8787. The web server serves only dist and the two API endp
 
 ## Connect Raj AI
 
-The app runs without credentials. Local portfolio excerpts appear when the server cannot generate a grounded answer. For generation, create a private file named .dev.vars in the project root. Set OPENAI_API_KEY to your key in that file using NAME=value syntax. The backend also recognizes the previous Chat-bot-api name. Set only one. Restart the server. An existing hosted secret stays on its original service and cannot travel through an archive.
+The app runs without credentials. Concise local summaries appear when the server cannot generate a grounded answer. For generation, create a private file named .dev.vars in the project root. Set OPENAI_API_KEY to your key in that file using NAME=value syntax. The backend also recognizes the previous Chat-bot-api name. Set only one. Restart the server. An existing hosted secret stays on its original service and cannot travel through an archive.
 
 - Public build inputs go in .env. SITE_URL defaults to https://rajkumarv.in and CHAT_API_URL defaults to /api/chat. Use an absolute HTTPS endpoint ending in /api/chat for split hosting.
 - The default generation model is gpt-6-luna, preserving the existing configuration. Check access for your account. Override OPENAI_MODEL if necessary. GPT-5 and GPT-6 model IDs use reasoning effort none. The backend omits TEMPERATURE unless set to a value between 0 and 2. Only set it for a model that accepts it.
@@ -48,7 +48,7 @@ Lexical mode works offline and has no embedding charges. To add OpenAI embedding
 python -m backend.ingest
 ```
 
-This sends the 54 non-contact passages to the embeddings API, using text-embedding-3-small by default. It writes knowledge_base/embeddings.json locally. Set RETRIEVAL=hybrid in .dev.vars and restart. The server builds a second normalized FAISS index. For queries with multiple candidates, it embeds the question and combines ranks within the lexical candidate set. A failed query embedding falls back to lexical ordering. Each eligible query may incur embedding and generation charges. Regenerate the file after changing the knowledge base or EMBEDDING_MODEL. Hybrid startup rejects a missing or mismatched index.
+This sends the 54 non-contact passages to the embeddings API, using text-embedding-3-small by default. It writes knowledge_base/embeddings.json locally. Set RETRIEVAL=hybrid in .dev.vars and restart. The server builds a second normalized FAISS index. For queries with multiple candidates, it embeds the question and combines ranks within the eligible metadata set using reciprocal rank fusion. A failed query embedding falls back to lexical ordering. Each eligible query may incur embedding and generation charges. Regenerate the file after changing the knowledge base or EMBEDDING_MODEL. Missing or mismatched indexes log a warning and leave lexical search available. Metadata-only and single-result routes skip embeddings. See docs/audit-release.md for the private artifact workflow.
 
 ## Maintenance
 

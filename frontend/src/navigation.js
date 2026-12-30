@@ -1,7 +1,7 @@
 export function navigation() {
   const menu = document.querySelector('.menu-button'),
     nav = document.querySelector('#main-nav');
-  const links = [...nav.querySelectorAll('a')];
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
   const sections = links.map((link) => document.querySelector(link.hash));
   function expand(open) {
     nav.classList.toggle('open', open);

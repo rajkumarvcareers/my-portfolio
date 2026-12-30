@@ -498,3 +498,5 @@ footer {
     font-size: 45px;
   }
 }
+
+header a.brand { color: inherit; text-decoration: none; }

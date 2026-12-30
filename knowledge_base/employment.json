@@ -1,0 +1,74 @@
+{
+  "roles": [
+    {
+      "alias": "hcl|global edge",
+      "period": "current",
+      "role": 2,
+      "duties": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "projects": [
+        26,
+        35
+      ],
+      "stack": [
+        6,
+        3,
+        4
+      ]
+    },
+    {
+      "alias": "wipro",
+      "period": "previous",
+      "role": 8,
+      "duties": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "projects": [
+        44
+      ],
+      "stack": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "alias": "zytcode",
+      "period": "internship",
+      "role": 13,
+      "duties": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "projects": [],
+      "stack": [
+        14,
+        15,
+        17
+      ]
+    }
+  ],
+  "patterns": {
+    "current": "\\b(current\\w*|present\\w*|now|today|latest|ongoing|these days)\\b",
+    "previous": "\\b(previous\\w*|prior|former|last job|before hcl)\\b",
+    "intern": "internship|intern role",
+    "duty": "\\b(responsib\\w*|duties|day job|typically do|accountab\\w*|day to day|daily|activities|tasks|job|role(?! does)|position|employer|does he do|does raj do|working on)\\b",
+    "work": "work|doing|project|stack|tool|technolog|use|building|company|skills|where|employ|career|focus",
+    "project": "projects?|working on|building",
+    "stack": "\\b(?:technologies|technology|tech stack|stack|tools|skills|uses?|used)\\b",
+    "follow": "^(and |give me technical|technical detail|explain it|what about|how about|tell me more|more|which|what else|how did|explain it)|\\b(there|that role|that job|that company|his duties|did he|those projects)\\b",
+    "scope": "what .*unavailable|what .*not know|what .*missing|weather|capital of|what .*cannot answer",
+    "ambiguous": "\\bproject\\b|technical detail",
+    "named": "\\brag\\b|knowledge discovery|ticket|agentic|langgraph|conversational|reporting|embedding|retriev|chunking|rerank|3d"
+  }
+}

@@ -1,5 +1,6 @@
+import { summarize } from './local';
 import { knowledge } from '../../../shared/knowledge.ts';
-import { search } from '../../../shared/search.ts';
+import { search, restricted } from '../../../shared/search.ts';
 const requirements = /^(?:job match|job description|jd|compare job requirements)\s*:\s*/i;
 export const isComparison = (text) => requirements.test(text);
 const skills = [
@@ -48,7 +49,7 @@ async function generate(endpoint, payload, signal, onText) {
     body: JSON.stringify(payload),
     signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
   });
-  if (!response.ok || !response.body) throw Error('Unavailable');
+  if (!response.ok || !response.body) throw Error('HTTP ' + response.status);
   let pending = '',
     answer = '',
     rows = [],
@@ -60,7 +61,7 @@ async function generate(endpoint, payload, signal, onText) {
       rows = event.ids.map((id) => knowledge.find((row) => row.id === id)).filter(Boolean);
     if (event.delta) {
       answer += event.delta;
-      onText(answer);
+      // Wait for the validated, complete event set before displaying any text.
     }
     if (event.done) metrics = event;
   }
@@ -71,7 +72,28 @@ async function generate(endpoint, payload, signal, onText) {
   }
   parse(pending);
   if (!metrics || !answer || !rows.length) throw Error('Incomplete answer');
-  return { rows, answer, metrics };
+  const cited = [...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
+  if (!cited.length || cited.some((id) => !rows.some((r) => r.id === id)))
+    throw Error('Invalid evidence');
+  answer = answer
+    .replace(/\s*\[\d+\]/g, '')
+    .replace(/[ \t]+([.,!?])/g, '$1')
+    .trim();
+  if (
+    !answer ||
+    /portfolio\s+excerpts/i.test(answer) ||
+    rows.some(
+      (row) => row.text.length >= 65 && answer.toLowerCase().includes(row.text.toLowerCase()),
+    )
+  )
+    throw Error('Unusable answer');
+  onText(answer);
+  return {
+    rows: rows.filter((r) => cited.includes(r.id)),
+    answer,
+    metrics,
+    retrieved: rows.length,
+  };
 }
 export async function resolveAnswer(q, prev, endpoint, signal, onText) {
   if (isComparison(q)) return compare(q);
@@ -80,26 +102,44 @@ export async function resolveAnswer(q, prev, endpoint, signal, onText) {
       q,
     );
   const local = search(q, prev, technical);
+  let reason;
   const remote =
     endpoint &&
     q.length <= 500 &&
     prev.length <= 500 &&
-    local.rows.length &&
-    !['download_resume', 'show_contact_information'].includes(local.tool);
+    (local.rows.length ||
+      (local.tool === 'search' &&
+        !restricted(q) &&
+        /raj|his |\bhe\b|project|backend|engineer/i.test(q))) &&
+    ![
+      'download_resume',
+      'show_contact_information',
+      'open_repository',
+      'scope',
+      'clarify',
+    ].includes(local.tool);
   if (remote) {
     try {
-      return { ...local, ...(await generate(endpoint, { q, prev, technical }, signal, onText)) };
-    } catch {
+      const response = await generate(endpoint, { q, prev, technical }, signal, onText);
+      const anchor = local.rows.find((r) => r.tags.startsWith('career'));
+      return {
+        ...local,
+        ...response,
+        anchor: response.rows.some((r) => r.id === anchor?.id) ? null : anchor,
+      };
+    } catch (error) {
       signal.throwIfAborted();
+      reason = /^HTTP \d+$/.test(error.message) ? error.message : 'No usable response';
     }
   }
-  const heading = !local.rows.length
-    ? 'I couldn’t verify that from Raj’s public profile. Try asking about his roles, projects or skills.'
-    : /embedding model/i.test(q)
-      ? 'The profile names embedding providers but gives no exact model version.'
-      : '**Portfolio excerpts**';
-  return {
+  const used = {
     ...local,
-    answer: (remote ? 'AI unavailable · Local search results\n\n' : '') + heading,
+    rows: local.rows.slice(
+      0,
+      ['projects', 'stack', 'duties', 'search_projects', 'get_work_experience'].includes(local.tool)
+        ? 3
+        : 2,
+    ),
   };
+  return { ...used, attempted: Boolean(remote), reason, answer: summarize(q, used) };
 }

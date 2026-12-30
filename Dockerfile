@@ -5,7 +5,7 @@ RUN npm ci
 COPY frontend frontend
 COPY shared shared
 COPY scripts/build.js scripts/build.js
-COPY knowledge_base/portfolio.json knowledge_base/portfolio.json
+COPY knowledge_base/*.json knowledge_base/
 RUN npm run build
 
 FROM python:3.12-slim

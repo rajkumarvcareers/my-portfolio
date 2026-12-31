@@ -1,0 +1,20 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Import the existing Lambda log group first. Never create over it.
+Parameters:
+  FunctionName:
+    Type: String
+    AllowedPattern: '[a-zA-Z0-9_-]+'
+  ApplyRetention:
+    Type: String
+    AllowedValues: ['yes', 'no']
+    Default: 'no'
+Conditions:
+  Approved: !Equals [!Ref ApplyRetention, 'yes']
+Resources:
+  ChatLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${FunctionName}'
+      RetentionInDays: !If [Approved, 14, !Ref 'AWS::NoValue']

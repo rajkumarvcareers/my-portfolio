@@ -12,7 +12,7 @@ from .config import DATA, ROOT, Settings
 from .models import BLOCKED, Question, Rejected
 from .openai_api import Provider
 from .pipeline import compile_graph
-from .quota import Budget
+from .quota import Budget, Limited, gateway_address
 from .retrieval import Catalog, read_passages
 from .tenure import calculation
 
@@ -60,6 +60,7 @@ def create_app(settings: Settings, transport=None):
         allow_origins=settings.origins,
         allow_methods=["POST"],
         allow_headers=["Content-Type"],
+        expose_headers=["Retry-After"],
     )
     catalog = Catalog(read_passages())
     if settings.retrieval == "hybrid":
@@ -76,7 +77,9 @@ def create_app(settings: Settings, transport=None):
         ):
             log.warning('{"event":"invalid_dense_index","fallback":"lexical"}')
     graph = compile_graph(
-        catalog, Provider(settings, transport), Budget(settings.quota_table)
+        catalog,
+        Provider(settings, transport),
+        Budget(settings.quota_table, settings.visitor_secret_id),
     )
 
     @site.get("/api/health")
@@ -88,10 +91,16 @@ def create_app(settings: Settings, transport=None):
         start = time.monotonic()
         try:
             question = await parse(request, settings)
-            async with asyncio.timeout(settings.timeout_ms / 1000):
-                state = calculation(question, catalog) or await graph.ainvoke(
-                    {"question": question}
-                )
+            event = request.scope.get("aws.event") or {}
+            source = event.get("requestContext", {}).get("http", {}).get("sourceIp")
+            token = gateway_address.set(source)
+            try:
+                async with asyncio.timeout(settings.timeout_ms / 1000):
+                    state = calculation(question, catalog) or await graph.ainvoke(
+                        {"question": question}
+                    )
+            finally:
+                gateway_address.reset(token)
             answer = state["result"]
             metrics = {
                 "done": True,
@@ -121,6 +130,10 @@ def create_app(settings: Settings, transport=None):
                 "".join(json.dumps(item) + "\n" for item in events),
                 headers=HEADERS,
                 media_type="application/x-ndjson",
+            )
+        except Limited as error:
+            return Response(
+                status_code=429, headers={**HEADERS, "Retry-After": str(error.delay)}
             )
         except Rejected as error:
             status = error.status

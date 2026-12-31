@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { knowledge } from '../shared/knowledge.ts';
@@ -55,3 +56,19 @@ for (const [name, files] of Object.entries({
     files.map((f) => read('src/styles/' + f + '.css')).join('\n'),
   );
 }
+
+// Keep the entry script that imports the hashed field module in sync with
+// the field stylesheet, even when the previous release is still cached.
+const revision = createHash('sha256')
+  .update(readFileSync('dist/assets/main.js'))
+  .update(readFileSync('dist/assets/main.css'))
+  .digest('hex')
+  .slice(0, 12);
+let page = html;
+for (const ext of ['css', 'js']) {
+  const file = 'assets/main.' + ext;
+  const versioned = 'assets/main-' + revision + '.' + ext;
+  cpSync('dist/' + file, 'dist/' + versioned);
+  page = page.replace('./' + file + '"', './' + versioned + '"');
+}
+writeFileSync('dist/index.html', page);

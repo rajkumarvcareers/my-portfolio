@@ -172,4 +172,12 @@ export function mountChat() {
       ask(input.value);
     }
   };
+  let lastSuggestion;
+  return (question) => {
+    toggle(true);
+    if (!input.value.trim() || input.value === lastSuggestion) input.value = question;
+    else input.setRangeText(' ' + question, input.value.length, input.value.length, 'end');
+    lastSuggestion = question;
+    input.dispatchEvent(new Event('input'));
+  };
 }

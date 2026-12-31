@@ -73,6 +73,7 @@ export function paintField(canvas, motion, mobile, { points, edges }) {
     cancelAnimationFrame(frame);
     const light = document.documentElement.dataset.theme === 'light';
     if (palette !== (light ? themes.light : themes.dark)) rebuild(light);
+    if (visible && !document.hidden) motion.network?.(time);
     if (!visible || document.hidden || !motion.on) return;
     frame = requestAnimationFrame(paint);
     if (now - prev < 48) return;

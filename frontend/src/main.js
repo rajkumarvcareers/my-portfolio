@@ -4,7 +4,7 @@ import { mountChat } from './chat';
 navigation();
 skills();
 projects();
-mountChat();
+const draft = mountChat();
 const theme = document.querySelector('.theme'),
   root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,10 +44,11 @@ new IntersectionObserver(async ([entry], observer) => {
   if (!entry.isIntersecting) return;
   observer.disconnect();
   try {
-    const { render } = await import('./field/index');
+    const { render, network } = await import('./field/index');
     render(document.querySelector('#field'), motion);
+    network(art, motion, draft);
     const phase = document.querySelector('#phase');
-    phase.textContent = 'Neural field';
+    phase.textContent = 'Explore skills';
     phase.classList.add('ready');
   } catch {
     art.hidden = true;

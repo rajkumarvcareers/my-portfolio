@@ -1,5 +1,6 @@
 import asyncio
 import json
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -199,12 +200,12 @@ def test_hybrid(tmp_path, monkeypatch):
         return complete("Career [8]")
 
     response = call(
-        create_app(config, httpx.MockTransport(mock)), {"q": "Summarize his experience"}
+        create_app(config, httpx.MockTransport(mock)), {"q": "What about Python APIs?"}
     )
     assert response.is_success and "FAISS hybrid" in response.text
     file.write_text(file.read_text().replace(config.embedding_model, "other"))
-    with pytest.raises(ValueError):
-        create_app(config)
+    # A stale index must not take down the entire API.
+    assert create_app(config)
 
 
 def test_gateway():
@@ -263,6 +264,224 @@ def test_hybrid_fallback(tmp_path, monkeypatch):
         return complete("Career [8]")
 
     response = call(
-        create_app(config, httpx.MockTransport(mock)), {"q": "Summarize his experience"}
+        create_app(config, httpx.MockTransport(mock)), {"q": "What about Python APIs?"}
     )
     assert response.is_success and "FAISS lexical" in response.text
+
+
+CASES = json.loads((Path(__file__).with_name("queries.json")).read_text())
+
+
+@pytest.mark.parametrize("case", CASES[:12])
+def test_jobs(catalog, case):
+    q, labels, *prev = case
+    rows = catalog.candidates(Question(q=q, prev=prev[0] if prev else ""))[:3]
+    expected = 8 if 8 in labels else 13 if 13 in labels else 2
+    assert rows[0].id == expected
+    assert len(rows) >= 2 and all(r.id in labels for r in rows[1:])
+
+    def mock(req):
+        payload = json.loads(req.content)
+        assert [r["id"] for r in json.loads(payload["input"])["evidence"]] == [
+            r.id
+            for r in catalog.candidates(Question(q=q, prev=prev[0] if prev else ""))[:6]
+        ]
+        return complete(f"Test [{expected}]")
+
+    result = call(
+        create_app(settings(), httpx.MockTransport(mock)),
+        {"q": q, "prev": prev[0] if prev else ""},
+    )
+    assert result.status_code == 200 and "Metadata" in result.text
+
+
+def test_bad_index_and_query(tmp_path, catalog):
+    file = tmp_path / "index.json"
+    for vectors in ([], [[0, 0]] * 54, [[1, 0]] * 53 + [[1]], [[float("nan")]] * 54):
+        file.write_text(
+            json.dumps(
+                {"model": "x", "vectors": vectors, "corpus": fingerprint(catalog.docs)}
+            )
+        )
+        with pytest.raises(ValueError):
+            catalog.load_dense(file, "x")
+    from backend.retrieval import Vectors
+
+    with pytest.raises(ValueError):
+        Vectors([[1, 0]]).rank([1])
+
+
+def test_invalid_index_keeps_generation(tmp_path, monkeypatch):
+    monkeypatch.setattr("backend.main.DATA", tmp_path)
+    config = settings().model_copy(update={"retrieval": "hybrid"})
+    for data in (None, "{", "{}"):
+        if data:
+            (tmp_path / "embeddings.json").write_text(data)
+        result = call(create_app(config, httpx.MockTransport(lambda req: complete())))
+        assert result.status_code == 200
+
+
+def test_reject_verbatim():
+    row = read_passages()[0]
+    assert (
+        call(
+            create_app(
+                settings(), httpx.MockTransport(lambda req: complete(row.text + " [1]"))
+            )
+        ).status_code
+        == 502
+    )
+
+
+@pytest.mark.parametrize("shape", [[1, 2, 3], [0, 0]])
+def test_query_dimension_and_metadata_skip(tmp_path, monkeypatch, shape):
+    docs = read_passages()
+    config = settings().model_copy(update={"retrieval": "hybrid"})
+    (tmp_path / "embeddings.json").write_text(
+        json.dumps(
+            {
+                "model": config.embedding_model,
+                "corpus": fingerprint(docs),
+                "dimensions": 2,
+                "vectors": [[1, 0]] * len(docs),
+            }
+        )
+    )
+    monkeypatch.setattr("backend.main.DATA", tmp_path)
+    calls = []
+
+    def mock(req):
+        calls.append(req.url.path)
+        if req.url.path.endswith("embeddings"):
+            return httpx.Response(
+                200, json={"data": [{"index": 0, "embedding": shape}]}
+            )
+        row = json.loads(json.loads(req.content)["input"])["evidence"][0]
+        return complete(f"Example [{row['id']}]")
+
+    app = create_app(config, httpx.MockTransport(mock))
+    assert "Metadata" in call(app, {"q": "Current role?"}).text
+    assert "FAISS lexical" in call(app, {"q": "Explain RAG architecture"}).text
+    assert sum(x.endswith("embeddings") for x in calls) == 1
+
+
+def test_metadata_fusion_boundary(catalog):
+    from backend.retrieval import Vectors
+
+    cat = Catalog(catalog.docs)
+    cat.dense = Vectors([[1, 0] if d.id in [8, 43] else [0, 1] for d in cat.docs])
+    rows = cat.candidates(Question(q="Explain the ticket agent"))
+    ranked = cat.fuse(rows, [1, 0])
+    assert any(r.id == 43 for r in ranked)
+    assert all(r.section == "ticket-agent" for r in ranked)
+
+
+def test_experience_endpoint_deterministic(monkeypatch):
+    from datetime import datetime as RealTime
+
+    from backend import tenure
+
+    class AtAudit(RealTime):
+        @classmethod
+        def now(cls, tz):
+            return cls(2026, 12, 31, tzinfo=tz)
+
+    monkeypatch.setattr(tenure, "datetime", AtAudit)
+    response = call(
+        create_app(settings().model_copy(update={"api_key": None})),
+        {"q": "How many years of experience does he have?"},
+    )
+    sources, answer, done = map(json.loads, response.text.splitlines())
+    assert "4+ years" in answer["delta"] and "July 2022" in answer["delta"]
+    assert "3 years and 10 months" in answer["delta"] and "8 months" in answer["delta"]
+    assert set(sources["ids"]) == {2, 8, 13}
+    assert done["ranking"] == "Calendar" and done["model"] is None
+
+
+def test_server_overlaps_and_gaps():
+    from datetime import date
+
+    from backend.tenure import spans
+
+    jobs = [
+        read_passages()[1].model_copy(update={"text": title + " · " + span})
+        for title, span in [
+            ("Intern", "Jan 2024 — Apr 2024"),
+            ("Engineer", "Mar 2024 — Jun 2024"),
+            ("Developer", "Oct 2024 — Present"),
+            ("Engineer", "Sep 2026 — Present"),
+        ]
+    ]
+    full, intern = spans(jobs, date(2024, 11, 20))
+    assert len(full) == 6 and len(intern) == 4 and len(full | intern) == 8
+
+
+@pytest.mark.parametrize(
+    "q,prior,required,allowed",
+    [
+        (
+            "Explain his current responsibilities.",
+            "Wipro",
+            {2, 3, 4, 5, 6, 7},
+            set(range(2, 8)),
+        ),
+        ("Wipor experiance", "HCL", {8, 9, 10}, set(range(8, 13))),
+        ("HLC responsibilities", "", {2, 3, 4, 6}, set(range(2, 8))),
+        ("How has he used AWS?", "", {6, 31, 50}, {6, 7, 10, 15, 31, 50}),
+        ("What are his achievements?", "", {29, 38, 47}, {29, 38, 47}),
+        (
+            "Can you explain that in more technical detail?",
+            "ticket agent",
+            {37, 40, 41},
+            set(range(35, 44)),
+        ),
+        ("What about the reporting project?", "ticket agent", {46}, set(range(44, 53))),
+        ("What did he do there?", "conversational search", {8, 9}, set(range(8, 13))),
+        (
+            "How did he use AWS at Wipro?",
+            "HCL",
+            {10, 50},
+            set(range(8, 13)) | set(range(44, 53)),
+        ),
+        ("Genrative AI", "", {3, 4, 5}, {3, 4, 5}),
+        ("Langgrph agents", "", {4, 40, 41}, {4, 40, 41, 42}),
+        ("Pythn developer", "", {6, 10, 14}, {6, 8, 10, 14}),
+        ("Embeding model", "", {9, 49}, {9, 49}),
+        ("Vecter database", "", {32, 9, 49}, {32, 9, 49}),
+        ("Explain his project in simple language.", "", set(), set()),
+        ("What information about Raj is unavailable?", "", set(), set()),
+        ("How many years of Rust experience?", "", set(), set()),
+    ],
+)
+def test_scope_and_relevance(catalog, q, prior, required, allowed):
+    ids = {x.id for x in catalog.candidates(Question(q=q, prev=prior))}
+    assert required <= ids <= allowed
+
+
+def test_generated_answer_contract():
+    def provider(request):
+        payload = json.loads(request.content)
+        supplied = json.loads(payload["input"])
+        assert {x["id"] for x in supplied["evidence"]} == set(range(2, 8))
+        assert "Wipro" not in str(supplied["evidence"])
+        return complete(
+            "At HCL [2], Raj develops retrieval pipelines [3] and monitors AWS services [7]."
+        )
+
+    r = call(
+        create_app(settings(), httpx.MockTransport(provider)),
+        {"q": "Explain his current responsibilities."},
+    )
+    assert r.status_code == 200
+    assert "HCL" in r.text and "Wipro" not in r.text and "AWS" in r.text
+
+
+@pytest.mark.parametrize(
+    "output",
+    ["Portfolio excerpts [1]", "Cut response time by 85% [1]", "Raj [1, 999] [1]"],
+)
+def test_unsafe_completion(output):
+    response = call(
+        create_app(settings(), httpx.MockTransport(lambda req: complete(output)))
+    )
+    assert response.status_code == 502 and not response.content

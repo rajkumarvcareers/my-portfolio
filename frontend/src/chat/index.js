@@ -39,7 +39,20 @@ export function mountChat() {
     main = get('main'),
     send = get('#send');
   const endpoint = document.querySelector('meta[name="raj-api"]').content;
+  // Store only bounded canonical topic anchors in this tab.
   const topics = [];
+  const states = {
+    local: ['Local search · No LLM', 'Processed locally · No AI request'],
+    ai: ['AI processing', 'Requesting an answer · Public questions only'],
+    failed: ['API request failed', 'Provider delivery unconfirmed'],
+    fallback: ['AI unavailable · Local search', 'API failed · Showing a local answer'],
+    generated: ['OpenAI · Portfolio sources', 'Answered by OpenAI using profile evidence'],
+    cancelled: ['Request cancelled', 'Stopped here · A request may have reached the server'],
+    error: ['Search unavailable', 'No answer available'],
+  };
+  function status(key) {
+    [get('#state').textContent, get('#privacy').textContent] = states[key];
+  }
   let request;
   const stopVoice = dictation(get('#mic'), input);
   const silence = () => {
@@ -64,18 +77,24 @@ export function mountChat() {
   host.onkeydown = (event) => {
     if (event.key === 'Escape') toggle(false);
   };
+  const notice = endpoint
+    ? 'Eligible questions may go to OpenAI. Public info only.'
+    : 'Local search · Tab memory only';
   get('#erase').onclick = () => {
     request?.abort();
+    request = null;
+    send.textContent = 'Send';
+    input.required = true;
     silence();
     topics.length = 0;
+    get('#state').textContent = 'Portfolio sources';
+    get('#privacy').textContent = notice;
     log.replaceChildren();
     get('section').hidden = false;
     input.value = '';
   };
   get('#state').textContent = endpoint ? 'Portfolio sources' : 'Local search · No LLM';
-  get('#privacy').textContent = endpoint
-    ? 'Sent to AI provider · Public info only'
-    : 'Local search · Tab memory only';
+  get('#privacy').textContent = notice;
   input.maxLength = 3000;
   input.placeholder = 'Ask about Raj’s work…';
   for (const question of suggestions) button(get('#suggest'), question, () => ask(question));
@@ -86,6 +105,7 @@ export function mountChat() {
       topics.pop();
       log.lastElementChild?.remove();
     }
+    get('#privacy').textContent = notice;
     request = new AbortController();
     const { signal } = request;
     get('section').hidden = true;
@@ -107,12 +127,13 @@ export function mountChat() {
         topics.at(-1) || '',
         endpoint,
         signal,
-        (text) => (box.textContent = text),
+        () => {},
+        (key) => {
+          if (!signal.aborted) status(key);
+        },
       );
       signal.throwIfAborted();
-      get('#state').textContent = result.metrics
-        ? 'OpenAI · Portfolio sources'
-        : 'Local search · No LLM';
+      status(result.metrics ? 'generated' : result.attempted ? 'fallback' : 'local');
       log.querySelectorAll('.again').forEach((node) => node.remove());
       display(
         turn,
@@ -121,13 +142,16 @@ export function mountChat() {
         () => toggle(false),
         () => ask(question, true),
       );
-      topics.push(isComparison(question) ? '' : question);
+      topics.push(result.context || '');
       if (topics.length > 10) topics.shift();
     } catch {
+      if (request?.signal !== signal) return;
+      status(signal.aborted ? 'cancelled' : 'error');
       box.textContent = signal.aborted
         ? 'Stopped.'
         : 'Portfolio search unavailable. Please reload or use the site navigation.';
     } finally {
+      if (request?.signal !== signal) return;
       while (log.childElementCount > 10) log.firstElementChild.remove();
       request = null;
       send.textContent = 'Send';
@@ -137,8 +161,10 @@ export function mountChat() {
   }
   get('form').onsubmit = (event) => {
     event.preventDefault();
-    if (request) request.abort();
-    else ask(input.value);
+    if (request) {
+      request.abort();
+      status('cancelled');
+    } else ask(input.value);
   };
   input.onkeydown = (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {

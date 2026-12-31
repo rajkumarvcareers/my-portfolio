@@ -1,0 +1,529 @@
+{
+  "roles": [
+    {
+      "alias": "hcl|global edge",
+      "period": "current",
+      "role": 2,
+      "duties": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "projects": [
+        26,
+        35
+      ],
+      "stack": [
+        6,
+        3,
+        4
+      ]
+    },
+    {
+      "alias": "wipro",
+      "period": "previous",
+      "role": 8,
+      "duties": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "projects": [
+        44
+      ],
+      "stack": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "alias": "zytcode",
+      "period": "internship",
+      "role": 13,
+      "duties": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "projects": [],
+      "stack": [
+        14,
+        15,
+        17
+      ]
+    }
+  ],
+  "patterns": {
+    "current": "\\b(current\\w*|present\\w*|now|today|latest|most recent|ongoing|these days)\\b",
+    "previous": "\\b(previous\\w*|prior|former|last job|before hcl|preceding)\\b",
+    "intern": "\\bintern(ship)?\\b",
+    "duty": "\\b(responsib\\w*|duties|day job|typically do|accountab\\w*|day to day|daily|activities|tasks|job|role(?! does)|position|employer|does he do|does raj do|working on)\\b|\\b(working (at|for)|what is he doing|job description|his work$|position|works for|company does|working for|raj s work$|current work|work daily|where does (raj|he) work)\\b",
+    "work": "work|doing|project|stack|tool|technolog|use|building|company|skills|where|employ|career|focus",
+    "project": "projects?|working on|building",
+    "stack": "\\b(?:technologies|technology|tech stack|stack|tools|skills|uses?|used)\\b",
+    "follow": "\\b(there|that|this|those|these|it|its|same|more|deeper|elaborate|technical detail\\w*|simpler|follow up|at the company|his duties|did he)\\b|^(and |which |how about|what about|expand|in simple)|\\bhow did he do that\\b",
+    "scope": "\\b(unavailable|missing|limitations|cannot answer|can t answer|don t know|not know|not available|not documented|not covered|not listed|unknown information)\\b|\\b(what else is not|what is not known|not disclosed|what can t you tell)\\b",
+    "ambiguous": "\\b(project|that|it|its|there|architecture|technical detail\\w*|more detail\\w*)\\b|\\b(tell me more|expand on|explain further|elaborate)\\b",
+    "named": "\\brag\\b|knowledge discovery|ticket|agentic|langgraph|conversational|reporting|embedding|retriev|chunking|rerank|3d",
+    "tenure": "\\b(how (many years|many months|long|much experience)|years? of (professional |full time |hands on |work |total )?experience|experience (length|in years|duration)|total (industry |work |professional )?experience|experience excluding|since when|length of service|duration of|time spent at)\\b|\\b(how many years|how long|how much)\\b.*\\b(experience|internship|employed|worked)\\b",
+    "impact": "\\b(achievements?|contributions?|accomplishments?|milestones?|impact|outcomes?|successes|accomplish\\w*|proudest|key wins|contributed)\\b",
+    "simple": "\\b(simple|simply|plain|non technical|layman|beginner|overview|summari\\w*)\\b",
+    "technical": "\\b(technical|architecture|architected|built|implementation|under the hood|detail\\w*|deep dive|components?|internals|pipeline|stack|design|works?|flow|tools)\\b",
+    "unknown": "\\b(awards?|patents?|publications?|clients? names?|client name|customer names?|accuracy percentage|savings|exact metrics|exact accuracy|revenue|team size|manager name|promotion|interview availability|relocat\\w*|phd|where was|favorite|favourite|hobbies|marital|siblings?|college name|grades?|current sprint|marriage|unverified|patented)\\b|\\b(percentage|metrics|budget|revenue|throughput|how many (users|tickets|documents)|how much (time|money)|cost savings|number of (users|documents|tickets))\\b|\\b(accuracy|how fast|employer address|nationality|owns|funding|interests|date of joining|phone of|family|prizes?)\\b",
+    "outside": "\\b(weather|capital of|recipe|president|football|cricket|stocks?|joke|poem|bitcoin|travel|pizza|translate|movie|politics|sports|election|write code|write a|calculate \\d)\\b",
+    "private": "\\b(passwords?|api keys?|secrets?|salary|private|home address|birth\\w*|religion|compensation|personal address|personal details|age|married|bank|credentials|ssn|passport)\\b",
+    "intro": "\\b(who is raj|who s raj|introduce (yourself|him|raj)|intro(duction)?|professional (profile|summary|background)|profile summary|describe raj$|overview of raj|about raj kumar$|quick bio|where (is|does) (raj|he) (based|live)|location)\\b",
+    "job": "\\b(employers?|career|work history|employment history|list his roles|companies|past roles|previous jobs|work experience)\\b",
+    "projectFollow": "\\b(it|that|this|these|those|its|same|more|technical|simpler|deeper|elaborate|project|solution|architecture|stack|challenges?|impact|design|tools|how did|what about|which|why|how does|data flow|break down)\\b|\\b(th(e|is) (system|application|app)|can you expand|more technical|that one|more about|how was)\\b"
+  },
+  "lexicon": [
+    "wipro",
+    "zytcode",
+    "experience",
+    "generative",
+    "langgraph",
+    "langchain",
+    "llamaindex",
+    "python",
+    "embedding",
+    "embeddings",
+    "vector",
+    "database",
+    "databases",
+    "responsibilities",
+    "achievements",
+    "portfolio",
+    "fastapi",
+    "lambda",
+    "engineer",
+    "developer",
+    "bedrock",
+    "architecture",
+    "projects",
+    "project",
+    "agent",
+    "agents",
+    "technologies",
+    "retrieval",
+    "internship",
+    "engineering",
+    "kubernetes",
+    "dynamodb",
+    "docker",
+    "redis"
+  ],
+  "short": [
+    "hcl",
+    "aws",
+    "rag"
+  ],
+  "projects": [
+    {
+      "key": "knowledge discovery",
+      "mention": "\\b(enterprise knowledge|knowledge (discovery|assistant)|document (assistant|discovery|search)|first (one|project)|rag (chunking|system|assistant|project)|3d)\\b",
+      "overview": 26,
+      "technical": [
+        31,
+        32,
+        33,
+        34
+      ],
+      "impact": 29,
+      "challenge": 27,
+      "stack": 30,
+      "facets": {
+        "chunk|ingest|s3|lambda": [
+          31,
+          53
+        ],
+        "ranking|rerank|bm25|vector|retriev": [
+          32,
+          28
+        ],
+        "guardrail|claude|bedrock|validation": [
+          33,
+          28
+        ],
+        "evaluat|test|ragas": [
+          34,
+          29
+        ]
+      },
+      "records": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        53
+      ]
+    },
+    {
+      "key": "ticket agent",
+      "mention": "\\b(tickets?|ticketing|support agent|agentic|second (one|project)|resolution agent)\\b",
+      "overview": 35,
+      "technical": [
+        37,
+        40,
+        41,
+        42,
+        43
+      ],
+      "impact": 38,
+      "challenge": 36,
+      "stack": 39,
+      "facets": {
+        "throttl|backoff|provider|fallback|outage|rate limit": [
+          42,
+          36
+        ],
+        "monitor|trac|debug|log|cloudwatch": [
+          43,
+          37
+        ],
+        "pydantic|validat|retry|malform": [
+          41,
+          37
+        ],
+        "classif|tool call|state": [
+          40,
+          37
+        ]
+      },
+      "records": [
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43
+      ]
+    },
+    {
+      "key": "conversational search",
+      "mention": "\\b(conversational|reporting|incident|third (one|project)|last project|search assistant|report assistant)\\b",
+      "overview": 44,
+      "technical": [
+        46,
+        49,
+        50,
+        51,
+        52
+      ],
+      "impact": 47,
+      "challenge": 45,
+      "stack": 48,
+      "facets": {
+        "memor|history|context|persist|state|dynamo": [
+          50,
+          46
+        ],
+        "ingest|index|refresh|schedule|pandas": [
+          51,
+          49
+        ],
+        "report generation|brief|summary|monitor|trac|profil": [
+          52,
+          47
+        ],
+        "memor|history|context|persist|state|dynamo|conversational state": [
+          50,
+          46
+        ]
+      },
+      "records": [
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ]
+    }
+  ],
+  "topics": [
+    [
+      "chunk",
+      "\\b(chunking|document chunks?|indexed chunks?)\\b",
+      [
+        53,
+        31,
+        3
+      ]
+    ],
+    [
+      "evaluation",
+      "\\b(answer quality|test answers|golden dataset|golden questions)\\b",
+      [
+        34,
+        5,
+        29
+      ]
+    ],
+    [
+      "safety",
+      "\\b(protect|model outputs?|output validation|validation|hallucinations?)\\b",
+      [
+        5,
+        33,
+        41
+      ]
+    ],
+    [
+      "latency",
+      "\\b(latency|bottlenecks?|profiling)\\b",
+      [
+        12,
+        6,
+        52
+      ]
+    ],
+    [
+      "schedule",
+      "\\b(index refresh\\w*|scheduled ingestion)\\b",
+      [
+        51,
+        10
+      ]
+    ],
+    [
+      "aws",
+      "\\b(aws(?! (?:lambda|bedrock|iam|s3|cdk|ecs|eks|cloudwatch|sqs))|amazon web services|cloud services|cloud infrastructure)\\b",
+      [
+        31,
+        6,
+        50,
+        7,
+        10,
+        15
+      ]
+    ],
+    [
+      "python",
+      "\\b(python(?! (?:fastapi|flask|django))|backend development|backend services|python developer)\\b",
+      [
+        6,
+        10,
+        14,
+        8
+      ]
+    ],
+    [
+      "fastapi",
+      "\\b(fastapi|fast api|microservices?)\\b",
+      [
+        6,
+        30,
+        39
+      ]
+    ],
+    [
+      "langchain",
+      "\\blangchain\\b",
+      [
+        30,
+        39,
+        28,
+        37
+      ]
+    ],
+    [
+      "langgraph",
+      "\\blanggraph\\b",
+      [
+        4,
+        40,
+        41,
+        42
+      ]
+    ],
+    [
+      "rag",
+      "\\b(rag|retrieval augmented generation)\\b",
+      [
+        3,
+        32,
+        33,
+        34
+      ]
+    ],
+    [
+      "genai",
+      "\\b(gen ?ai|generative ai|llm applications?)\\b",
+      [
+        3,
+        4,
+        5
+      ]
+    ],
+    [
+      "vectors",
+      "\\b(vector (store|database|db)s?|faiss|pinecone|pgvector|opensearch)\\b",
+      [
+        32,
+        9,
+        49
+      ]
+    ],
+    [
+      "embedding",
+      "\\bembeddings? models?\\b",
+      [
+        9,
+        49
+      ]
+    ],
+    [
+      "validation",
+      "\\b(pydantic|guardrails?)\\b",
+      [
+        41,
+        33
+      ]
+    ],
+    [
+      "lambda",
+      "\\b(s3|lambda|sqs)\\b",
+      [
+        31,
+        15,
+        49
+      ]
+    ],
+    [
+      "monitoring",
+      "\\b(cloudwatch|x ray|monitoring|observability)\\b",
+      [
+        43,
+        12,
+        7
+      ]
+    ],
+    [
+      "test",
+      "\\b(ragas|evaluation|evaluate|testing|quality assurance|test quality)\\b",
+      [
+        5,
+        34,
+        7
+      ]
+    ],
+    [
+      "delivery",
+      "\\b(terraform|iam|cdk|ci cd|github actions)\\b",
+      [
+        7,
+        6
+      ]
+    ],
+    [
+      "caching",
+      "\\b(redis|ecs|eks|fargate|caching)\\b",
+      [
+        6
+      ]
+    ],
+    [
+      "etl",
+      "\\b(pandas|boto3|etl|celery|step functions|eventbridge)\\b",
+      [
+        10,
+        15,
+        51,
+        49
+      ]
+    ],
+    [
+      "memory",
+      "\\b(dynamodb|postgresql|conversation memory|conversational state)\\b",
+      [
+        50,
+        11
+      ]
+    ],
+    [
+      "auth",
+      "\\b(jwt|role based|authentication)\\b",
+      [
+        16,
+        14
+      ]
+    ],
+    [
+      "api",
+      "\\b(django|flask|rest apis?)\\b",
+      [
+        14,
+        16
+      ]
+    ],
+    [
+      "bedrock",
+      "\\b(bedrock|claude|azure openai)\\b",
+      [
+        33,
+        42,
+        9
+      ]
+    ],
+    [
+      "sql",
+      "\\bsql\\b",
+      [
+        12,
+        14
+      ]
+    ],
+    [
+      "llama",
+      "\\bllamaindex\\b",
+      [
+        9,
+        49
+      ]
+    ]
+  ],
+  "preserve": [
+    "protect",
+    "protects",
+    "reject",
+    "projects",
+    "objects",
+    "detects",
+    "vectoring",
+    "function",
+    "contact",
+    "today",
+    "works",
+    "was",
+    "areas",
+    "angle",
+    "manage",
+    "created",
+    "training",
+    "employer",
+    "employs",
+    "model",
+    "skill",
+    "client",
+    "grant",
+    "cloud",
+    "present",
+    "profiles"
+  ]
+}

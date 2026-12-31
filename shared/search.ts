@@ -1,5 +1,6 @@
 import { fit, cosine } from './vectors.ts';
 import { knowledge, type Passage } from './knowledge.ts';
+import { employment, correct } from './employment.ts';
 const ignored = new Set(
   'a the of to and his he him her about who what why does is did are has explain in it have how can tell me raj for do on with i you my your this that an show which used use work more please give was project projects'.split(
     ' ',
@@ -18,10 +19,10 @@ export const restricted = (q: string) =>
     q,
   );
 const shortcuts: [RegExp, string, (row: Passage) => boolean][] = [
-  [/\b(resume|cv|résumé)\b/, 'download_resume', (d) => d.title === 'Resume'],
+  [/\b(resume|cv)\b|résumé/, 'download_resume', (d) => d.title === 'Resume'],
   [/github|repository/, 'open_repository', (d) => d.title === 'Portfolio repository'],
   [
-    /\b(contact|linkedin|email|phone|mobile|reach|hire)\b/,
+    /\b(contact|linkedin|email|phone|mobile|call|reach|hire)\b/,
     'show_contact_information',
     (d) => d.title === 'Contact',
   ],
@@ -59,21 +60,51 @@ function projectFor(topic: string) {
 }
 export function search(input: string, previous = '', technical = false) {
   const start = performance.now();
-  const result = (rows: Passage[] = [], tool = 'search', stage: number | null = null) => ({
+  const result = (
+    rows: Passage[] = [],
+    tool = 'search',
+    stage: number | null = null,
+    topic = '',
+  ) => ({
     rows,
+    topic,
     stage,
     tool,
     ms: performance.now() - start,
   });
-  const q = input.trim().toLowerCase();
-  if (!q || q.length > 3000 || restricted(q)) return result();
+  const { text: q, uncertain } = correct(input.trim());
+  if (!q || q.length > 3000) return result();
+  if (restricted(q)) return result([], employment(q)?.kind === 'private' ? 'private' : 'unknown');
+  if (uncertain) return result([], 'spelling');
+  if (/github actions|ci\/cd/.test(q))
+    return result(
+      knowledge.filter((d) => d.id === 7),
+      'technology',
+    );
+  if (/\b(bio|greetings|good (morning|evening|afternoon)|hi raj|hello raj)\b/.test(q))
+    return result([knowledge[0]], 'intro');
+  if (
+    /\b(rust|ruby|cobol|blockchain|swift|golang|kotlin|solidity|angular|azure devops|gcp|sap)\b/.test(
+      q,
+    )
+  )
+    return result([], 'unsupported');
   for (const [test, tool, select] of shortcuts)
     if (test.test(q)) return result(knowledge.filter(select), tool);
+  const role = employment(q, restricted(previous) ? '' : previous);
+  if (role)
+    return result(
+      role.ids.map((id) => knowledge.find((row) => row.id === id)!).filter(Boolean),
+      role.kind,
+      role.topic === 'knowledge discovery' ? stageFor(q) : null,
+      role.topic,
+    );
   const follow =
-    /^(and |what about |how about |tell me more|expand|more|how did (he|it)|how does (it|that))|\b(its|that system|that project|there)\b/.test(
+    /^(explain (his |the )?project|technical detail|give me technical|explain it|in simple|and |what about |how about |tell me more|expand|more|how did (he|it)|how does (it|that))|\b(its|that system|that project|there)\b/.test(
       q,
     );
-  const topic = follow && !restricted(previous) ? q + ' ' + previous.toLowerCase() : q;
+  const topic =
+    follow && !projectFor(q) && !restricted(previous) ? q + ' ' + previous.toLowerCase() : q;
   const company = topic.match(/wipro|hcl|zytcode/)?.[0];
   const project = projectFor(topic);
   let accepts = (doc: Passage) => doc.section !== 'contact',
@@ -121,6 +152,10 @@ export function search(input: string, previous = '', technical = false) {
       query += ' skills generative ai python aws';
     } else query = topic;
   }
+  if (project === 'ticket-agent' && /throttl|provider|outage/.test(q))
+    query += ' exponential backoff rate limits fallback';
+  if (project === 'ticket-agent' && /track|failure|monitor|debug/.test(q))
+    query += ' cloudwatch traces token failed';
   if (/retriev|rerank/.test(q)) query += ' BM25 dense reranking candidates';
   for (const [test, terms, filter] of expansions)
     if (test.test(q)) {

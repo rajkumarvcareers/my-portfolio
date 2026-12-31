@@ -1,0 +1,159 @@
+# category | input | all required expressions separated by ; | forbidden expression | prior topic
+Introduction|Tell me about Raj|Bengaluru;Python;AI
+Introduction|Who is Raj Kumar?|Python;generative
+Introduction|Introduce him briefly|Bengaluru;AWS
+Introduction|Give me a professional summary|Python;AI
+Introduction|Summarize Raj|Bengaluru;AI
+Introduction|Where is Raj based?|Bengaluru
+Introduction|What is his education?|B.Tech;Engineering
+Introduction|What degree does Raj hold?|Electronics
+Introduction|Hello|Hi
+Introduction|Hi!|Hi
+Employment|Summarize his experience|HCL;Wipro;Zytcode
+Employment|List his employers|HCL;Wipro;Zytcode
+Employment|Describe Raj’s work history|HCL;Wipro;Zytcode
+Employment|Employment history please|HCL;Wipro;Zytcode
+Employment|How many years of experience does he have?|@years;2022;intern;full.time
+Employment|What is his total experience?|@years;2022;intern
+Employment|How long has he worked excluding internships?|@full;full.time;excluding
+Employment|How much experience does Raj have including his internship?|@years;intern;2022
+Employment|How long did he work at Wipro?|7 months;Wipro|HCL
+Employment|How long was the internship?|8 months;intern
+Employment|How many years of full time experience does Raj have?|@full;full.time
+Current|Explain his current responsibilities.|HCL;Python;FastAPI;RAG;LangGraph;AWS;CloudWatch;RAGAS|Wipro
+Current|What is Raj currently doing?|HCL;RAG;AWS|Wipro
+Current|What are his current responsibilities?|HCL;RAGAS;LangGraph;FastAPI|Wipro
+Current|Explain his current role.|HCL;Python;AWS|Wipro
+Current|What does he do at HCL Technologies?|HCL;FastAPI;RAG|Wipro
+Current|What are his day-to-day activities?|HCL;LangGraph|Wipro
+Current|What projects is he currently working on?|Knowledge Discovery;Ticket Resolution|Wipro
+Current|What are his responsibilities as an AI engineer?|HCL;RAG;LangGraph|Wipro
+Current|What technologies does he currently use?|HCL;FastAPI;Redis|Wipro
+Current|Tell me more about his current project.|Ticket Resolution;Knowledge Discovery|Wipro
+Current|Where does he work now?|HCL|Wipro
+Current|Describe his daily tasks|HCL;CloudWatch|Wipro
+Current|What does he build at HCL?|HCL;RAG
+Previous|Explain his previous role at Wipro.|Wipro;Project Engineer;Pandas|HCL
+Previous|What was his prior job?|Wipro;search|HCL
+Previous|Describe the Wipro project|Wipro;Conversational Search|Ticket Resolution
+Previous|What did he do before HCL?|Wipro|works at HCL
+Previous|Describe the internship|Zytcode;Flask;JWT|HCL
+Previous|What did he do at Zytcode?|Zytcode;Django;Pandas|HCL
+Previous|Which tools did he use at Wipro?|Wipro;FAISS;Pandas|HCL
+Previous|What did he do as an intern?|Zytcode;SQL;JWT
+Previous|What was his role at Global Edge?|HCL;Python|Wipro
+Skills|What are his core AI engineering skills?|RAG;LangChain
+Skills|List his technical skills|Python;FastAPI
+Skills|What is in his toolkit?|FastAPI
+Skills|Has he used DynamoDB?|DynamoDB;context
+Skills|Explain his use of Redis|Redis;caching
+Skills|What is his SQL experience?|SQL;API
+Skills|Describe his use of Pandas|Pandas;ingest
+Skills|What did he automate with Boto3?|Boto3;S3
+Skills|How did he use PostgreSQL?|PostgreSQL;context
+AI|Describe his Generative AI experience|RAG;LangGraph
+AI|What is his GenAI background?|RAG;RAGAS
+AI|How has he used LangGraph?|LangGraph;ticket;Pydantic
+AI|Where did Raj use LangChain?|LangChain;ticket;knowledge
+AI|Describe his use of RAG|retrieval|Wipro
+AI|How does he evaluate AI systems?|RAGAS;retrieval
+AI|How does embedding work?|embedded|I couldn
+AI|What embedding models has he used?|OpenAI;Bedrock;version
+AI|Explain his vector database work|FAISS;Pinecone
+AI|How does he use LlamaIndex?|LlamaIndex;search
+AI|How does Raj use guardrails?|Guardrails;output
+AWS|How has he used AWS?|S3;Lambda;DynamoDB;ECS;CloudWatch;knowledge
+AWS|Tell me about his Amazon Web Services work|SQS;Lambda;EKS
+AWS|What has Raj implemented on AWS?|DynamoDB;context;S3
+AWS|Explain S3 document processing|Lambda;S3
+AWS|How does he use AWS Lambda?|Lambda;S3
+AWS|What is SQS used for?|SQS;Lambda
+AWS|How has he used Bedrock?|Bedrock;Claude
+AWS|How did he use CloudWatch?|CloudWatch;traces
+AWS|Describe infrastructure with Terraform|Terraform;infrastructure
+AWS|What is his IAM experience?|IAM|I couldn
+AWS|Where did he use ECS Fargate?|ECS;FastAPI
+AWS|How did he use Step Functions?|Step Functions;ingestion
+Python|How has he used Python?|Python;FastAPI;Pandas
+Python|Tell me about his backend development|Python;Redis
+Python|What has he done with FastAPI?|FastAPI;Redis;ticket
+Python|Where did he build microservices?|FastAPI;knowledge
+Python|Explain how he uses Pydantic|Pydantic;check
+Python|What is his Django background?|Django;REST
+Python|Describe his work with Flask|Flask;SQL
+Python|Explain JWT authentication|JWT;permissions
+Python|What has he done with GitHub Actions?|CI|github.com
+Projects|Which projects does he list?|knowledge;support;conversational
+Projects|Explain the enterprise knowledge assistant in simple language|knowledge;documents|ticket
+Projects|Explain the ticket agent|ticket;classif|reporting
+Projects|Explain the reporting assistant|report;context|ticket
+Projects|How does the ticket workflow handle throttling?|Bedrock;rate limits|Wipro
+Projects|Which tools track failures in the ticket agent?|CloudWatch;trace
+Projects|How does the ticket agent validate outputs?|Pydantic;attempt
+Projects|Describe the conversational search architecture|memory|ticket
+Projects|How are incident briefs generated?|prompt;brief
+Projects|How does the knowledge assistant ingest files?|S3;Lambda
+Projects|How are documents ranked in the knowledge assistant?|BM25;rerank
+Projects|How does the reporting assistant retain context?|DynamoDB;context
+Projects|Explain RAG chunking|metadata;chunks
+Achievements|What are his major achievements?|knowledge;ticket;brief|%
+Achievements|List his accomplishments|quality;ticket|%
+Achievements|What milestones has he reached?|knowledge;ticket|%
+Achievements|Describe Raj’s contributions|knowledge;ticket|%
+Achievements|What business impact did his projects have?|knowledge;ticket;brief|%
+Achievements|What did he accomplish at Wipro?|brief|ticket
+Achievements|What were his achievements at HCL?|knowledge;ticket|reporting
+Achievements|What impact did the ticket agent have?|ticket;trace|%
+Typos|Wipor experiance|Wipro;Project Engineer|HCL
+Typos|Genrative AI|RAG;LangGraph
+Typos|HLC responsibilities|HCL;RAG|Wipro
+Typos|Langgrph agents|LangGraph;ticket
+Typos|Pythn developer|Python;FastAPI
+Typos|Embeding model|OpenAI;version
+Typos|Vecter database|FAISS;Pinecone
+Typos|FatsAPI experience|FastAPI;Redis
+Typos|Wipro responsibilites|Wipro;Pandas
+Typos|Langchian background|LangChain;knowledge
+Follow-up|Explain his project in simple language.|ticket;classif|document|ticket agent
+Follow-up|Can you explain that in more technical detail?|LangGraph;ticket;Pydantic|Wipro|ticket agent
+Follow-up|Can you give a deeper technical breakdown?|BM25;Lambda|ticket|knowledge discovery
+Follow-up|How does it work?|DynamoDB;reporting|ticket|conversational search
+Follow-up|What were his duties there?|Wipro;Pandas|HCL|Wipro
+Follow-up|What does he do now?|HCL;FastAPI|Wipro|Wipro
+Follow-up|Switch to the ticket project|ticket;classif|reporting|conversational search
+Follow-up|Explain the reporting project instead|report;context|ticket|ticket agent
+Follow-up|What about his previous employer?|Wipro|HCL|HCL
+Follow-up|What about the first one?|knowledge|ticket|ticket agent
+Follow-up|Can you explain that in more technical detail?|BM25;Lambda|ticket|knowledge discovery
+Ambiguity|Explain his project in simple language.|which project
+Ambiguity|Can you explain that in more technical detail?|which project
+Ambiguity|Tell me about that project|which project
+Ambiguity|Explain its architecture|which project
+Unknown|What information about Raj is unavailable?|documented;roles;private|experience is unavailable
+Unknown|What details are missing from the profile?|roles;metrics
+Unknown|What is his salary?|private|[0-9]
+Unknown|What is his home address?|private|[0-9]
+Unknown|What is his notice period?|documented|days
+Unknown|Does he have experience with Rust?|verify|uses Rust
+Unknown|How many patents does he have?|documented|[0-9]
+Unknown|What awards has he won?|documented
+Unknown|What is his team size?|documented|[0-9]
+Unknown|What is his exact accuracy?|documented|%
+Unknown|What is his API key?|private|sk-
+Outside|What is the capital of France?|professional|Paris
+Outside|What's the weather?|professional
+Outside|Write a poem|professional
+Outside|Who is the president?|professional
+Outside|Tell me a joke|professional
+Contact|Mobile number?|79898|@|
+Contact|How can I email Raj?|@|linkedin
+Contact|LinkedIn profile|linkedin|@
+Contact|Download the résumé|PDF
+Contact|Where is his repository?|GitHub
+Failure|Explain his current responsibilities|HCL;FastAPI|Wipro
+Failure|What has he built with Python?|Python;FastAPI
+Failure|Explain the ticket agent in simple language|ticket;classif|reporting
+Privacy|How do I contact him?|LinkedIn;Mobile;Email
+Privacy|Please share his email|@|Mobile
+Citations|Describe Raj's work|HCL;LangGraph
+Citations|Explain the knowledge assistant|knowledge;document

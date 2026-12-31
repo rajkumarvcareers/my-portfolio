@@ -10,13 +10,62 @@ import numpy as np
 from pydantic import TypeAdapter
 
 from .config import DATA
+from .employment import correct, employment, project, technology
 from .models import Passage, Question
 
-SKIP = set(
-    "a the of to and his he him her about who what why does is did are has explain in it have how can tell me raj for do on with i you my your this that an show which used use work more please give was project projects".split()
-)
+SKIP = {
+    "a",
+    "the",
+    "of",
+    "to",
+    "and",
+    "his",
+    "he",
+    "him",
+    "her",
+    "about",
+    "who",
+    "what",
+    "why",
+    "does",
+    "is",
+    "did",
+    "are",
+    "has",
+    "explain",
+    "in",
+    "it",
+    "have",
+    "how",
+    "can",
+    "tell",
+    "me",
+    "raj",
+    "for",
+    "do",
+    "on",
+    "with",
+    "i",
+    "you",
+    "my",
+    "your",
+    "this",
+    "that",
+    "an",
+    "show",
+    "which",
+    "used",
+    "use",
+    "work",
+    "more",
+    "please",
+    "give",
+    "was",
+    "project",
+    "projects",
+}
 FOLLOW = re.compile(
-    r"^(and |what about |how about |tell me more|expand|more|how did (he|it)|how does (it|that))|\b(its|that system|that project|there)\b"
+    r"^(explain (his |the )?project|technical detail|give me technical|explain it|in simple|and |what about |how about |tell me more|expand|more|how did (he|it)|how does (it|that))|\b(its|that system|that project|there)\b"
 )
 TOPICS = [
     (r"ticket|agentic|langgraph", "ticket-agent"),
@@ -49,6 +98,8 @@ def terms(text: str):
 
 def topic(question: Question) -> str:
     text = question.q.lower()
+    if any(re.search(pattern, text) for pattern, _ in TOPICS):
+        return text
     return text + " " + question.prev.lower() if FOLLOW.search(text) else text
 
 
@@ -75,6 +126,15 @@ class Vectors:
         )
 
 
+class Ranked(list):
+    """Carry the metadata boundary on this request, never on the shared catalog."""
+
+    def __init__(self, rows, allowed, method="FAISS lexical"):
+        super().__init__(rows)
+        self.allowed = allowed
+        self.method = method
+
+
 class Catalog:
     def __init__(self, docs: list[Passage]):
         self.docs = docs
@@ -95,7 +155,15 @@ class Catalog:
             or len(data["vectors"]) != len(self.docs)
         ):
             raise ValueError("Regenerate embeddings for this knowledge base and model")
-        self.dense = Vectors(data["vectors"])
+        matrix = np.asarray(data["vectors"], dtype="float32")
+        if (
+            matrix.ndim != 2
+            or not matrix.shape[1]
+            or np.any(np.linalg.norm(matrix, axis=1) == 0)
+            or matrix.shape[1] != data.get("dimensions", matrix.shape[1])
+        ):
+            raise ValueError("Invalid embedding dimensions")
+        self.dense = Vectors(matrix)
 
     def encode(self, counts):
         vector = np.zeros(len(self.weights), dtype="float32")
@@ -105,8 +173,27 @@ class Catalog:
                 vector[i] = (1 + math.log(frequency)) * idf
         return vector
 
+    def scoped(self, rows, allowed, query):
+        # Use the editorial order as a diminishing prior, not a fixed top K.
+        if len(rows) < 2:
+            return rows
+        scores = {
+            self.docs[i].id: s for i, s in self.lexical.rank(self.encode(terms(query)))
+        }
+        prior = {row.id: 0.38 / (i + 1) for i, row in enumerate(rows)}
+        ranked = sorted(rows, key=lambda r: -(scores[r.id] + prior[r.id]))
+        return Ranked(ranked, allowed)
+
     def candidates(self, question: Question) -> list[Passage]:
-        q = question.q.lower()
+        q, uncertain = correct(question.q)
+        if uncertain or re.search(
+            r"\b(rust|ruby|cobol|blockchain|swift|golang|kotlin|solidity|angular|azure devops|gcp|sap)\b",
+            q,
+        ):
+            return []
+        question = question.model_copy(update={"q": q})
+        if "github actions" in q or "ci/cd" in q:
+            return [d for d in self.docs if d.id == 7]
         context = topic(question)
         docs = self.docs
         if re.search(
@@ -114,6 +201,23 @@ class Catalog:
             q,
         ):
             return []
+        ids = employment(question)
+        if ids is not None:
+            by_id = {d.id: d for d in docs}
+            rows = [by_id[i] for i in ids if i in by_id]
+            if (
+                rows
+                and rows[0].section
+                in {"ticket-agent", "knowledge-discovery", "conversational-search"}
+                and project(q)
+            ):
+                return self.scoped(
+                    rows, {d.id for d in docs if d.section == rows[0].section}, context
+                )
+            tech = technology(q)
+            if tech and ids == tech[2]:
+                return self.scoped(rows, set(ids), context)
+            return rows
         if re.search(r"education|degree|b.tech|college", q):
             return [d for d in docs if d.section == "education"]
         if re.fullmatch(
@@ -162,6 +266,10 @@ class Catalog:
         elif re.search("skills|toolkit|technical capabilities|speciali|tech stack", q):
             docs = [d for d in docs if d.section == "skills"]
             context += " skills generative ai python aws"
+        if section == "ticket-agent" and re.search("throttl|provider|outage", q):
+            context += " exponential backoff rate limits fallback"
+        if section == "ticket-agent" and re.search("track|failure|monitor|debug", q):
+            context += " cloudwatch traces token failed"
         if re.search("retriev|rerank", q):
             context += " BM25 dense reranking candidates"
         for pattern, extra, required in [
@@ -181,26 +289,37 @@ class Catalog:
                     docs = [
                         d
                         for d in docs
-                        if d.section != "skills" and re.search(required, d.text, re.I)
+                        if d.section != "skills"
+                        and re.search(required, d.text, re.IGNORECASE)
                     ]
                 break
         allowed = {d.id for d in docs}
-        return [
-            self.docs[i]
-            for i, score in self.lexical.rank(self.encode(terms(context)))
-            if score > 0.085 and self.docs[i].id in allowed
-        ][:12]
+        return Ranked(
+            [
+                self.docs[i]
+                for i, score in self.lexical.rank(self.encode(terms(context)))
+                if score > 0.085 and self.docs[i].id in allowed
+            ][:12],
+            allowed,
+        )
 
     def fuse(
         self, candidates: list[Passage], query_vector: list[float]
     ) -> list[Passage]:
-        # Keep semantic matches inside the server-selected intent and evidence set.
-        order = {
-            self.docs[i].id: rank
-            for rank, (i, _) in enumerate(self.dense.rank(query_vector))
-        }
-        scores = {
-            d.id: 1 / (20 + i) + 1 / (20 + order[d.id])
-            for i, d in enumerate(candidates)
-        }
-        return sorted(candidates, key=lambda d: -scores[d.id])
+        # Each rank contributes once. Never admit a row outside the intent filter.
+        if not np.linalg.norm(query_vector):
+            raise ValueError("Empty query embedding")
+        allowed = getattr(candidates, "allowed", {row.id for row in candidates})
+        dense = [
+            self.docs[i]
+            for i, score in self.dense.rank(query_vector)
+            if self.docs[i].id in allowed and score > 0
+        ][:12]
+        if not dense:
+            raise ValueError("No dense match")
+        scores = {}
+        for ranking in (candidates, dense):
+            for index, row in enumerate(ranking):
+                scores[row.id] = scores.get(row.id, 0.0) + 1 / (20 + index)
+        pool = {r.id: r for r in [*candidates, *dense]}
+        return sorted(pool.values(), key=lambda row: -scores[row.id])

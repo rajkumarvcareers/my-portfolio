@@ -39,7 +39,7 @@ const stages = [
 ];
 const links = {
   download_resume: ['Download PDF', './assets/Raj_Kumar_V_Resume.pdf'],
-  open_repository: ['GitHub', 'https://github.com/rajkumarvcareers/ai-engineer-portfolio'],
+  open_repository: ['GitHub', 'https://github.com/rajkumarvcareers/my-portfolio'],
   show_contact_information: ['LinkedIn', 'https://www.linkedin.com/in/raj-kumar-vankudoth'],
 };
 function speak(node, text) {
@@ -57,9 +57,14 @@ function speak(node, text) {
 export function display(turn, box, result, close, retry) {
   const { rows, answer, metrics, tool, stage, ms } = result;
   markdown(box, answer);
+  const sources = rows.length ? element(turn, 'details', '', 'sources') : null;
+  if (sources) element(sources, 'summary', 'View sources');
+  const seen = new Set();
   for (const row of rows) {
-    if (!metrics) element(box, 'p', row.text);
-    const citation = element(box, 'a', '[' + row.id + '] ' + row.title);
+    const key = row.section + ':' + row.title;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const citation = element(sources, 'a', row.title);
     citation.href = '#' + row.section;
     citation.onclick = () => {
       document
@@ -77,11 +82,15 @@ export function display(turn, box, result, close, retry) {
     link.rel = 'noopener noreferrer';
     return link;
   }
-  if (links[tool]) {
+  if (links[tool] && (tool !== 'show_contact_information' || answer.includes('linkedin.com'))) {
     const link = external(...links[tool]);
     if (tool === 'download_resume') link.download = 'Raj_Kumar_V_Resume.pdf';
   }
-  if (stage != null) external('3D RAG lab · ' + stages[stage], './lab/index.html?stage=' + stage);
+  if (stage != null || rows.some((r) => r.section === 'knowledge-discovery'))
+    external(
+      'Explore 3D RAG System' + (stage == null ? '' : ' · ' + stages[stage]),
+      './lab/' + (stage == null ? '' : '?stage=' + stage),
+    );
   button(actions, 'Copy', async (event) => {
     const node = event.currentTarget;
     try {
@@ -95,6 +104,15 @@ export function display(turn, box, result, close, retry) {
     button(actions, 'Listen', (event) => speak(event.currentTarget, box.innerText));
   const details = element(turn, 'details');
   element(details, 'summary', 'Execution details');
+  element(
+    details,
+    'p',
+    metrics
+      ? 'AI generation completed'
+      : result.attempted
+        ? 'API request failed · Local fallback'
+        : 'Local processing · No AI request',
+  );
   element(
     details,
     'p',
@@ -114,17 +132,14 @@ export function display(turn, box, result, close, retry) {
           ' tokens'
         : ''),
   );
-  for (const row of rows)
-    element(
-      details,
-      'p',
-      '#' +
-        row.id +
-        ' ' +
-        row.title +
-        (row.score ? ' · TF-IDF cosine ' + row.score.toFixed(3) : '') +
-        ' — ' +
-        row.text,
-    );
+  element(
+    details,
+    'p',
+    (result.retrieved ?? rows.length) +
+      ' source records' +
+      (result.reason ? ' · ' + result.reason : ''),
+  );
+  if (metrics?.retrieval_ms != null)
+    element(details, 'p', 'Server retrieval ' + metrics.retrieval_ms + ' ms');
   button(actions, metrics ? 'Regenerate' : 'Search again', retry).className = 'again';
 }

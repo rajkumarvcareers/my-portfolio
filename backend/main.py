@@ -14,6 +14,7 @@ from .openai_api import Provider
 from .pipeline import compile_graph
 from .quota import Budget
 from .retrieval import Catalog, read_passages
+from .tenure import calculation
 
 HEADERS = {
     "Cache-Control": "no-store",
@@ -62,7 +63,18 @@ def create_app(settings: Settings, transport=None):
     )
     catalog = Catalog(read_passages())
     if settings.retrieval == "hybrid":
-        catalog.load_dense(DATA / "embeddings.json", settings.embedding_model)
+        try:
+            catalog.load_dense(DATA / "embeddings.json", settings.embedding_model)
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            OverflowError,
+            AttributeError,
+        ):
+            log.warning('{"event":"invalid_dense_index","fallback":"lexical"}')
     graph = compile_graph(
         catalog, Provider(settings, transport), Budget(settings.quota_table)
     )
@@ -77,18 +89,27 @@ def create_app(settings: Settings, transport=None):
         try:
             question = await parse(request, settings)
             async with asyncio.timeout(settings.timeout_ms / 1000):
-                state = await graph.ainvoke({"question": question})
+                state = calculation(question, catalog) or await graph.ainvoke(
+                    {"question": question}
+                )
             answer = state["result"]
             metrics = {
                 "done": True,
                 "model": answer.model,
                 "ranking": state["ranking"],
+                "retrieval_ms": state["retrieval_ms"],
                 "ms": round((time.monotonic() - start) * 1000),
                 "tokens": answer.tokens,
             }
             log.info(
                 json.dumps(
-                    {"event": "chat", "ms": metrics["ms"], "tokens": answer.tokens}
+                    {
+                        "event": "chat",
+                        "ranking": state["ranking"],
+                        "retrieval_ms": state["retrieval_ms"],
+                        "ms": metrics["ms"],
+                        "tokens": answer.tokens,
+                    }
                 )
             )
             events = [
@@ -103,7 +124,7 @@ def create_app(settings: Settings, transport=None):
             )
         except Rejected as error:
             status = error.status
-        except Exception:
+        except Exception:  # noqa: BLE001 - provider errors must never leak across this boundary
             status = 502
         if status >= 500:
             log.warning(json.dumps({"event": "chat_unavailable", "status": status}))

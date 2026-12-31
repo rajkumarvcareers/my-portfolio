@@ -1,0 +1,261 @@
+[
+ [
+  "What is Raj currently doing?",
+  [
+   2,
+   3,
+   4
+  ]
+ ],
+ [
+  "What are his current responsibilities?",
+  [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ ],
+ [
+  "Explain his current role.",
+  [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ ],
+ [
+  "What does he do at HCL Technologies?",
+  [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ ],
+ [
+  "What are his day-to-day activities?",
+  [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ ],
+ [
+  "What projects is he currently working on?",
+  [
+   2,
+   26,
+   35
+  ]
+ ],
+ [
+  "What are his responsibilities as an AI engineer?",
+  [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ ],
+ [
+  "Explain his previous role at Wipro.",
+  [
+   8,
+   9,
+   10,
+   11,
+   12
+  ]
+ ],
+ [
+  "What technologies does he currently use?",
+  [
+   3,
+   4,
+   5,
+   6,
+   7,
+   30,
+   39
+  ]
+ ],
+ [
+  "Tell me more about his current project.",
+  [
+   2,
+   26,
+   35
+  ]
+ ],
+ [
+  "What did he do there?",
+  [
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "Wipro"
+ ],
+ [
+  "What did he do as an intern at Zytcode?",
+  [
+   13,
+   14,
+   15,
+   16,
+   17
+  ]
+ ],
+ [
+  "How does the ticket agent handle provider throttling?",
+  [
+   42,
+   37,
+   36
+  ]
+ ],
+ [
+  "Which database persists conversational state?",
+  [
+   50,
+   11
+  ]
+ ],
+ [
+  "How are incident briefs generated?",
+  [
+   52,
+   11,
+   44
+  ]
+ ],
+ [
+  "How are document chunks indexed in the RAG system?",
+  [
+   53,
+   31,
+   3,
+   28
+  ]
+ ],
+ [
+  "Explain BM25 and dense reranking in his retrieval pipeline",
+  [
+   32,
+   3,
+   28
+  ]
+ ],
+ [
+  "How does Raj test answer quality?",
+  [
+   5,
+   34,
+   29
+  ]
+ ],
+ [
+  "What did he automate with Pandas?",
+  [
+   10,
+   15,
+   49
+  ]
+ ],
+ [
+  "What role does Pydantic play in ticket validation?",
+  [
+   41,
+   40,
+   37
+  ]
+ ],
+ [
+  "How does Raj deploy containerized services?",
+  [
+   6,
+   7
+  ]
+ ],
+ [
+  "Which tools track failures in the ticket agent?",
+  [
+   43
+  ]
+ ],
+ [
+  "How does he evaluate AI systems?",
+  [
+   5,
+   34
+  ]
+ ],
+ [
+  "How does he protect model outputs?",
+  [
+   5,
+   33,
+   41
+  ]
+ ],
+ [
+  "How does he handle latency?",
+  [
+   6,
+   12
+  ]
+ ],
+ [
+  "Describe the conversational search architecture",
+  [
+   46,
+   49,
+   50,
+   51,
+   52
+  ]
+ ],
+ [
+  "Which projects does he list?",
+  [
+   26,
+   35,
+   44
+  ]
+ ],
+ [
+  "How does the ticket agent classify support requests?",
+  [
+   35,
+   40
+  ]
+ ],
+ [
+  "What does he use for JWT authentication?",
+  [
+   16
+  ]
+ ],
+ [
+  "Explain his work on scheduled index refreshes",
+  [
+   10,
+   51
+  ]
+ ]
+]

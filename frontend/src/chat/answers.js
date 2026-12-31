@@ -1,3 +1,5 @@
+import { correct } from '../../../shared/employment.ts';
+import { summarize } from './local';
 import { knowledge } from '../../../shared/knowledge.ts';
 import { search } from '../../../shared/search.ts';
 const requirements = /^(?:job match|job description|jd|compare job requirements)\s*:\s*/i;
@@ -48,7 +50,7 @@ async function generate(endpoint, payload, signal, onText) {
     body: JSON.stringify(payload),
     signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
   });
-  if (!response.ok || !response.body) throw Error('Unavailable');
+  if (!response.ok || !response.body) throw Error('HTTP ' + response.status);
   let pending = '',
     answer = '',
     rows = [],
@@ -56,11 +58,14 @@ async function generate(endpoint, payload, signal, onText) {
   function parse(line) {
     if (!line.trim()) return;
     const event = JSON.parse(line);
-    if (event.ids)
-      rows = event.ids.map((id) => knowledge.find((row) => row.id === id)).filter(Boolean);
+    if (metrics) throw Error('Unexpected event after completion');
+    if (event.ids) {
+      rows = event.ids.map((id) => knowledge.find((row) => row.id === id));
+      if (rows.some((r) => !r || r.section === 'contact')) throw Error('Unknown evidence');
+    }
     if (event.delta) {
       answer += event.delta;
-      onText(answer);
+      // Wait for the validated, complete event set before displaying any text.
     }
     if (event.done) metrics = event;
   }
@@ -70,36 +75,93 @@ async function generate(endpoint, payload, signal, onText) {
     lines.forEach(parse);
   }
   parse(pending);
-  if (!metrics || !answer || !rows.length) throw Error('Incomplete answer');
-  return { rows, answer, metrics };
+  if (!metrics?.model || !answer || !rows.length) throw Error('Incomplete answer');
+  const cited = [...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
+  if (!cited.length || cited.some((id) => !rows.some((r) => r.id === id)))
+    throw Error('Invalid evidence');
+  answer = answer
+    .replace(/\s*\[\d+\]/g, '')
+    .replace(/[ \t]+([.,!?])/g, '$1')
+    .trim();
+  if (
+    !answer ||
+    /portfolio\s+excerpts|\[\s*\d+[\d,\s-]*\]/i.test(answer) ||
+    /\d+(?:\.\d+)?\s*%/.test(answer) ||
+    rows.some(
+      (row) =>
+        row.text.split(/\s+/).length >= 14 &&
+        answer
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .includes(row.text.toLowerCase().split(/\s+/).slice(0, 14).join(' ')),
+    ) ||
+    rows.some(
+      (row) => row.text.length >= 65 && answer.toLowerCase().includes(row.text.toLowerCase()),
+    )
+  )
+    throw Error('Unusable answer');
+  signal.throwIfAborted();
+  return {
+    rows: rows.filter((r) => cited.includes(r.id)),
+    answer,
+    metrics,
+    retrieved: rows.length,
+  };
 }
-export async function resolveAnswer(q, prev, endpoint, signal, onText) {
+export async function resolveAnswer(q, prev, endpoint, signal, onText, progress = () => {}) {
+  progress('local');
+  signal.throwIfAborted();
   if (isComparison(q)) return compare(q);
   const technical =
     /\b(technical|architecture|rag|embeddings?|implementation|pipeline|deployment|evaluation|vector|llms?)\b/i.test(
       q,
     );
   const local = search(q, prev, technical);
+  q = correct(q).text;
+  const context = local.topic || '';
+  const previous = context && context === prev ? prev : '';
+  local.context = context;
+  let reason;
   const remote =
     endpoint &&
     q.length <= 500 &&
     prev.length <= 500 &&
-    local.rows.length &&
-    !['download_resume', 'show_contact_information'].includes(local.tool);
+    local.rows.length > 0 &&
+    !/^(hi|hey|hello)[.! ]*$/i.test(q) &&
+    ![
+      'tenure',
+      'download_resume',
+      'show_contact_information',
+      'open_repository',
+      'tech_embedding',
+    ].includes(local.tool);
   if (remote) {
     try {
-      return { ...local, ...(await generate(endpoint, { q, prev, technical }, signal, onText)) };
-    } catch {
+      progress('ai');
+      const response = await generate(endpoint, { q, prev: previous, technical }, signal, onText);
+      const scoped = ['duties', 'stack', 'projects', 'project', 'technology'].includes(local.tool);
+      if (
+        scoped &&
+        response.rows.some(
+          (row) => !local.rows.some((r) => r.section === row.section && r.title === row.title),
+        )
+      )
+        throw Error('Unrelated source');
+      onText(response.answer);
+      return {
+        ...local,
+        ...response,
+      };
+    } catch (error) {
       signal.throwIfAborted();
+      progress('failed');
+      reason = /^HTTP \d+$/.test(error.message) ? error.message : 'No usable response';
     }
   }
-  const heading = !local.rows.length
-    ? 'I couldn’t verify that from Raj’s public profile. Try asking about his roles, projects or skills.'
-    : /embedding model/i.test(q)
-      ? 'The profile names embedding providers but gives no exact model version.'
-      : '**Portfolio excerpts**';
-  return {
+  const used = {
     ...local,
-    answer: (remote ? 'AI unavailable · Local search results\n\n' : '') + heading,
+    rows: local.rows.slice(0, local.topic || local.tool === 'impact' ? 6 : 3),
   };
+  progress(remote ? 'fallback' : 'local');
+  return { ...used, attempted: Boolean(remote), reason, answer: summarize(q, used) };
 }

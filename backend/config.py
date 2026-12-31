@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     max_tokens: int = Field(380, ge=16, le=1000)
     temperature: float | None = Field(None, ge=0, le=2)
     quota_table: str = ""
+    visitor_secret_id: str = ""
 
     @property
     def origins(self):

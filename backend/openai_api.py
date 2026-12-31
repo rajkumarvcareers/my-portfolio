@@ -45,7 +45,10 @@ class Provider:
         return value.get_secret_value().strip() if value else ""
 
     async def post(self, path: str, body: dict) -> dict:
-        key = await self.key()
+        try:
+            key = await self.key()
+        except Exception:  # noqa: BLE001 - keep infrastructure errors private
+            raise Rejected(503) from None
         if not key:
             raise Rejected(503)
         async with httpx.AsyncClient(

@@ -1,6 +1,10 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Parameters:
+  AlarmTopicArn:
+    Type: String
+    Default: ''
+    Description: Existing approved regional SNS topic. Empty means evaluation only.
   SecretArn:
     Type: String
     AllowedPattern: 'arn:aws:secretsmanager:ap-south-1:495392543369:secret:.+'
@@ -15,6 +19,8 @@ Parameters:
   Model:
     Type: String
     Default: gpt-6-luna
+Conditions:
+  Notify: !Not [!Equals [!Ref AlarmTopicArn, '']]
 Resources:
   Limits:
     Type: AWS::DynamoDB::Table
@@ -49,6 +55,7 @@ Resources:
       Role: arn:aws:iam::495392543369:role/RajPortfolioLambdaRuntime
       Environment:
         Variables:
+          VISITOR_SECRET_ID: !Sub '${AWS::StackName}/visitor-hmac'
           QUOTA_TABLE: !Ref Limits
           SECRET_ARN: !Ref SecretArn
           ALLOWED_ORIGINS: !Ref SiteOrigins
@@ -74,6 +81,68 @@ Resources:
             ApiId: !Ref ChatApi
             Path: /api/health
             Method: GET
+  ChatErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref RajChat
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [Notify, [!Ref AlarmTopicArn], !Ref 'AWS::NoValue']
+  ChatThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref RajChat
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [Notify, [!Ref AlarmTopicArn], !Ref 'AWS::NoValue']
+  ChatDurationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref RajChat
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 22400
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [Notify, [!Ref AlarmTopicArn], !Ref 'AWS::NoValue']
+  ChatApiFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref ChatApi
+        - Name: Stage
+          Value: '$default'
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [Notify, [!Ref AlarmTopicArn], !Ref 'AWS::NoValue']
 Outputs:
   ChatEndpoint:
     Value: !Sub https://${ChatApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/api/chat

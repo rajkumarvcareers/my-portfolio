@@ -489,3 +489,216 @@ def test_unsafe_completion(output):
         create_app(settings(), httpx.MockTransport(lambda req: complete(output)))
     )
     assert response.status_code == 502 and not response.content
+
+
+@pytest.fixture
+def quota_store(monkeypatch):
+    from collections import Counter
+    from threading import Lock
+    from types import SimpleNamespace
+
+    import boto3
+
+    from backend.quota import _visitor_key
+
+    class Cancelled(Exception):
+        def __init__(self, codes):
+            self.response = {"CancellationReasons": [{"Code": c} for c in codes]}
+
+    class Store:
+        exceptions = SimpleNamespace(TransactionCanceledException=Cancelled)
+        failure = None
+
+        def __init__(self):
+            self.counts = Counter()
+            self.lock = Lock()
+
+        def transact_write_items(self, TransactItems):
+            if self.failure:
+                raise Cancelled(self.failure)
+            writes = [w["Update"] for w in TransactItems]
+            assert len(writes) == 4
+            keys = [w["Key"]["slot"]["S"] for w in writes]
+            assert len(set(keys)) == 4
+            assert all("ConditionExpression" in w for w in writes)
+            values = [w["ExpressionAttributeValues"] for w in writes]
+            limits = [int(v[":limit"]["N"]) for v in values]
+            assert limits == [8, 50, 3, 15]
+            assert all(int(v[":expiry"]["N"]) % 86400 == 0 for v in values[2:])
+            with self.lock:
+                codes = [
+                    "ConditionalCheckFailed" if self.counts[k] >= cap else "None"
+                    for k, cap in zip(keys, limits, strict=True)
+                ]
+                if "ConditionalCheckFailed" in codes:
+                    raise Cancelled(codes)
+                self.counts.update(keys)
+
+    store = Store()
+    monkeypatch.setattr(boto3, "client", lambda *args, **kwargs: store)
+    monkeypatch.setattr("backend.quota._visitor_key", lambda name, day: b"x" * 32)
+    _visitor_key.cache_clear()
+    return store
+
+
+def test_atomic_windows(quota_store):
+    from backend.quota import Limited, gateway_address
+
+    budget = Budget("limits", "test")
+    midnight = 1704067200
+
+    async def attempt(visitor, seconds):
+        token = gateway_address.set(f"192.0.2.{visitor}")
+        try:
+            return 0 if await budget.reserve(midnight + seconds) else -1
+        except Limited as exc:
+            return exc.delay
+        finally:
+            gateway_address.reset(token)
+
+    async def run():
+        results = await asyncio.gather(*(attempt(1, 0) for _ in range(12)))
+        assert results.count(0) == 3 and results.count(60) == 9
+        results = await asyncio.gather(*(attempt(n, 0) for n in range(2, 14)))
+        assert results.count(0) == 5
+        for i in range(12):
+            assert await attempt(1, 60 * (i + 1)) == 0
+        assert await attempt(1, 800) == 85600
+        assert quota_store.counts["2024-01-01"] == 20
+        for i in range(30):
+            assert await attempt(i + 20, 900 + 60 * i) == 0
+        assert await attempt(88, 86399) == 1
+        assert await attempt(88, 86400) == 0
+        assert "192.0.2." not in repr(quota_store.counts)
+
+    asyncio.run(run())
+
+
+def test_gateway_quota_and_failures(quota_store, caplog):
+    from backend.quota import gateway_address
+
+    requests = []
+    config = settings().model_copy(
+        update={"quota_table": "limits", "visitor_secret_id": "test"}
+    )
+    app = create_app(
+        config, httpx.MockTransport(lambda req: requests.append(1) or complete())
+    )
+
+    async def send(ip):
+        async def gateway(scope, receive, respond):
+            scope["aws.event"] = {"requestContext": {"http": {"sourceIp": ip}}}
+            await app(scope, receive, respond)
+            assert gateway_address.get() is None
+
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=gateway), base_url="https://api.example"
+        ) as client:
+            return await client.post(
+                "/api/chat",
+                json=QUESTION,
+                headers={"origin": ORIGIN, "X-Forwarded-For": "198.51.100.8"},
+            )
+
+    for reason in ("TransactionConflict", "ThrottlingError", "None"):
+        quota_store.failure = [reason] + ["None"] * 3
+        assert asyncio.run(send("192.0.2.1")).status_code == 503
+    quota_store.failure = None
+    assert asyncio.run(send(None)).status_code == 503
+    assert not requests
+    assert asyncio.run(send("192.0.2.1")).status_code == 200
+    quota_store.failure = ["None", "None", "ConditionalCheckFailed", "None"]
+    response = asyncio.run(send("192.0.2.1"))
+    assert (
+        response.status_code == 429 and 1 <= int(response.headers["Retry-After"]) <= 60
+    )
+    assert not response.content and len(requests) == 1
+    assert "192.0.2." not in caplog.text and KEY not in caplog.text
+
+
+def test_cors_preflight():
+    app = create_app(settings())
+    assert call(app, method="OPTIONS").headers["access-control-allow-origin"] == ORIGIN
+    for origin in ("null", "https://rajkumarv.in.example"):
+        assert call(app, origin=origin, method="OPTIONS").status_code == 400
+        assert call(app, origin=origin).status_code == 403
+
+
+def test_provider_timeout_private(caplog):
+    def timeout(request):
+        raise httpx.ReadTimeout(KEY)
+
+    response = call(create_app(settings(), httpx.MockTransport(timeout)))
+    assert response.status_code == 502 and not response.content
+    assert KEY not in caplog.text
+
+
+def test_mangum_visitor_context(monkeypatch, quota_store):
+    from types import SimpleNamespace
+
+    import backend.lambda_handler as entry
+
+    monkeypatch.setattr("backend.quota.time", SimpleNamespace(time=lambda: 1704067200))
+
+    config = settings().model_copy(
+        update={"quota_table": "limits", "visitor_secret_id": "test"}
+    )
+    monkeypatch.setattr(
+        entry, "app", create_app(config, httpx.MockTransport(lambda req: complete()))
+    )
+    monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "test")
+    event = {
+        "version": "2.0",
+        "rawPath": "/api/chat",
+        "rawQueryString": "",
+        "headers": {
+            "host": "api.example",
+            "origin": ORIGIN,
+            "content-type": "application/json",
+        },
+        "requestContext": {
+            "http": {
+                "method": "POST",
+                "path": "/api/chat",
+                "sourceIp": "192.0.2.51",
+                "protocol": "HTTP/1.1",
+            }
+        },
+        "isBase64Encoded": False,
+        "body": json.dumps(QUESTION),
+    }
+    assert handler(event, {})["statusCode"] == 200
+    event["headers"]["x-forwarded-for"] = "192.0.2.77"
+    assert handler(event, {})["statusCode"] == 200
+    assert (
+        len([k for k in quota_store.counts if k.startswith("v:") and ":m" not in k])
+        == 1
+    )
+    assert (
+        sum(
+            v
+            for k, v in quota_store.counts.items()
+            if k.startswith("v:") and ":m" not in k
+        )
+        == 2
+    )
+
+
+def test_visitor_daily_key(monkeypatch):
+    from unittest.mock import Mock
+
+    import boto3
+
+    from backend.quota import _visitor_key
+
+    secret = Mock()
+    secret.get_secret_value.return_value = {"SecretString": uuid4().hex}
+    monkeypatch.setattr(boto3, "client", lambda *a, **kw: secret)
+    _visitor_key.cache_clear()
+    try:
+        first = _visitor_key("visitor", "2026-12-31")
+        assert first == _visitor_key("visitor", "2026-12-31")
+        assert first != _visitor_key("visitor", "2027-01-01")
+        assert secret.get_secret_value.call_count == 2
+    finally:
+        _visitor_key.cache_clear()

@@ -37,14 +37,18 @@ export function render(canvas, motion) {
   data.set(points, edges.length);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  for (let [name, count, offset] of [
-    ['p', 3, 0],
-    ['info', 4, 12],
-  ]) {
-    let l = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(l);
-    gl.vertexAttribPointer(l, count, gl.FLOAT, false, 28, offset);
+  const position = gl.getAttribLocation(program, 'p');
+  const info = gl.getAttribLocation(program, 'info');
+  gl.enableVertexAttribArray(position);
+  gl.enableVertexAttribArray(info);
+  function attributes(stride, offset) {
+    gl.vertexAttribPointer(position, 3, gl.FLOAT, false, stride, offset);
+    gl.vertexAttribPointer(info, 4, gl.FLOAT, false, stride, offset + 12);
   }
+  attributes(28, 0);
+  // Sustained slow frames reduce sample density across every strand. Edges stay intact.
+  let slowFrames = 0,
+    stride = 1;
   const loc = Object.fromEntries(
     ['t', 'mouse', 'dpr', 'scroll', 'line', 'light'].map((k) => [
       k,
@@ -71,6 +75,10 @@ export function render(canvas, motion) {
     if (motion.on) id = requestAnimationFrame(draw);
     if (now && now - last < (low ? 32 : 16)) return;
     if (motion.on && now) t += Math.min(0.05, (now - last) / 1000);
+    if (last && now && motion.on) {
+      slowFrames = now - last > 58 ? Math.min(10, slowFrames + 1) : Math.max(0, slowFrames - 1);
+      if (slowFrames >= 8) stride = 2;
+    }
     last = now;
     let light = +(document.documentElement.dataset.theme === 'light');
     if (light) {
@@ -93,7 +101,14 @@ export function render(canvas, motion) {
     gl.uniform1f(loc.line, 1);
     gl.drawArrays(gl.LINES, 0, edges.length / 7);
     gl.uniform1f(loc.line, 0);
-    gl.drawArrays(gl.POINTS, edges.length / 7, points.length / 7);
+    if (stride === 1 || !motion.on) gl.drawArrays(gl.POINTS, edges.length / 7, points.length / 7);
+    else {
+      attributes(28 * stride, edges.length * 4);
+      gl.uniform1f(loc.dpr, (canvas.width / (mobile ? 415 : 560)) * 1.22);
+      gl.drawArrays(gl.POINTS, 0, Math.floor(points.length / 7 / stride));
+      attributes(28, 0);
+    }
+    motion.network?.(t);
   }
   new ResizeObserver(() => {
     canvas.width = canvas.height = Math.min(
@@ -112,3 +127,4 @@ export function render(canvas, motion) {
   motion.draw = () => draw();
   draw();
 }
+export { network } from './network';

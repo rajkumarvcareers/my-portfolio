@@ -48,7 +48,7 @@ await build({
   loader: { '.glsl': 'text', '.html': 'text', '.css': 'text' },
 });
 for (const [name, files] of Object.entries({
-  main: ['layout', 'theme', 'launcher'],
+  main: ['layout', 'theme', 'launcher', 'network'],
   lab: ['lab'],
 })) {
   writeFileSync(

@@ -78,6 +78,8 @@ def employment(question):
     def has(k):
         return PAT[k].search(q)
 
+    if re.search(r"\d\s*%", question.q):
+        return []
     if ambiguous or any(has(k) for k in ("scope", "unknown", "outside", "private")):
         return []
     explicit = employer(q.replace("before hcl", ""))
@@ -113,6 +115,8 @@ def employment(question):
         owner = next(r for r in ROLES if p["overview"] in r["projects"])
         if (explicit and explicit != owner) or (period and owner["period"] != period):
             return []
+        if explicit and has("ownership"):
+            return [explicit["role"], p["overview"]]
         if has("impact"):
             return [p["impact"], p["overview"]]
         if re.search("challenge|problem|difficult", q):

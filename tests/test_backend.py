@@ -427,6 +427,10 @@ def test_server_overlaps_and_gaps():
         ),
         ("Wipor experiance", "HCL", {8, 9, 10}, set(range(8, 13))),
         ("HLC responsibilities", "", {2, 3, 4, 6}, set(range(2, 8))),
+        ("What does he monitor there?", "HCL Technologies", {7}, {7, 31, 43}),
+        ("Is the reporting assistant at Wipro?", "", {8, 44}, {8, 44}),
+        ("Did Raj cut support costs by 40%?", "", set(), set()),
+        ("Where has Raj worked, in order?", "", {2, 8, 13}, {2, 8, 13}),
         ("How has he used AWS?", "", {6, 31, 50}, {6, 7, 10, 15, 31, 50}),
         ("What are his achievements?", "", {29, 38, 47}, {29, 38, 47}),
         (

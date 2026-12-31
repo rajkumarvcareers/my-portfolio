@@ -49,6 +49,7 @@ export function employment(input: string, prev = ''): Plan | undefined {
     prior = normalize(prev);
   const has = (k: keyof typeof data.patterns) => matches(data.patterns[k], q);
   const plan = (kind: string, ids: number[] = [], topic?: string) => ({ kind, ids, topic });
+  if (/\d\s*%/.test(input)) return plan('unknown');
   for (const key of ['outside', 'scope', 'private', 'unknown'] as const)
     if (has(key)) return plan(key);
   const explicit = employer(q.replace(/before hcl/g, '')),
@@ -79,6 +80,7 @@ export function employment(input: string, prev = ''): Plan | undefined {
     const owner = data.roles.find((r) => r.projects.includes(p.overview));
     if ((explicit && explicit !== owner) || (period && owner?.period !== period))
       return plan('unsupported');
+    if (explicit && has('ownership')) return plan('projects', [explicit.role, p.overview], p.key);
     const facet = Object.entries(p.facets).find(([re]) => matches(re, q))?.[1];
     const ids = has('impact')
       ? [p.impact, p.overview]

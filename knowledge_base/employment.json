@@ -74,12 +74,13 @@
     "impact": "\\b(achievements?|contributions?|accomplishments?|milestones?|impact|outcomes?|successes|accomplish\\w*|proudest|key wins|contributed)\\b",
     "simple": "\\b(simple|simply|plain|non technical|layman|beginner|overview|summari\\w*)\\b",
     "technical": "\\b(technical|architecture|architected|built|implementation|under the hood|detail\\w*|deep dive|components?|internals|pipeline|stack|design|works?|flow|tools)\\b",
-    "unknown": "\\b(awards?|patents?|publications?|clients? names?|client name|customer names?|accuracy percentage|savings|exact metrics|exact accuracy|revenue|team size|manager name|promotion|interview availability|relocat\\w*|phd|where was|favorite|favourite|hobbies|marital|siblings?|college name|grades?|current sprint|marriage|unverified|patented)\\b|\\b(percentage|metrics|budget|revenue|throughput|how many (users|tickets|documents)|how much (time|money)|cost savings|number of (users|documents|tickets))\\b|\\b(accuracy|how fast|employer address|nationality|owns|funding|interests|date of joining|phone of|family|prizes?)\\b",
+    "unknown": "\\b(awards?|patents?|publications?|clients? names?|client name|customer names?|accuracy percentage|savings|exact metrics|exact accuracy|revenue|team size|manager name|promotion|interview availability|relocat\\w*|phd|where was|favorite|favourite|hobbies|marital|siblings?|college name|grades?|current sprint|marriage|unverified|patented)\\b|\\b(percentage|metrics|budget|revenue|throughput|how many (users|tickets|documents)|how much (time|money)|cost savings|number of (users|documents|tickets))\\b|\\b(accuracy|how fast|employer address|nationality|owns|funding|interests|date of joining|phone of|family|prizes?)\\b|\\b(cut costs|cost reduction|percent|per cent|reduced costs|quantified|saved money)\\b",
     "outside": "\\b(weather|capital of|recipe|president|football|cricket|stocks?|joke|poem|bitcoin|travel|pizza|translate|movie|politics|sports|election|write code|write a|calculate \\d)\\b",
     "private": "\\b(passwords?|api keys?|secrets?|salary|private|home address|birth\\w*|religion|compensation|personal address|personal details|age|married|bank|credentials|ssn|passport)\\b",
     "intro": "\\b(who is raj|who s raj|introduce (yourself|him|raj)|intro(duction)?|professional (profile|summary|background)|profile summary|describe raj$|overview of raj|about raj kumar$|quick bio|where (is|does) (raj|he) (based|live)|location)\\b",
-    "job": "\\b(employers?|career|work history|employment history|list his roles|companies|past roles|previous jobs|work experience)\\b",
-    "projectFollow": "\\b(it|that|this|these|those|its|same|more|technical|simpler|deeper|elaborate|project|solution|architecture|stack|challenges?|impact|design|tools|how did|what about|which|why|how does|data flow|break down)\\b|\\b(th(e|is) (system|application|app)|can you expand|more technical|that one|more about|how was)\\b"
+    "job": "\\b(employers?|career|work history|employment history|list his roles|companies|past roles|previous jobs|work experience)\\b|\\bwhere (has|did) (raj|he) (work|worked)\\b",
+    "projectFollow": "\\b(it|that|this|these|those|its|same|more|technical|simpler|deeper|elaborate|project|solution|architecture|stack|challenges?|impact|design|tools|how did|what about|which|why|how does|data flow|break down)\\b|\\b(th(e|is) (system|application|app)|can you expand|more technical|that one|more about|how was)\\b",
+    "ownership": "^(is|was|did|were)\\b.*\\b(at|for|with|part of|belong to)\\b"
   },
   "lexicon": [
     "wipro",
@@ -258,6 +259,14 @@
   ],
   "topics": [
     [
+      "deployment",
+      "\\b(?:deploy\\w* (?:to |on |using )?aws|aws deployment\\w*|python (?:as part of |on |and |with )aws)\\b",
+      [
+        6,
+        7
+      ]
+    ],
+    [
       "chunk",
       "\\b(chunking|document chunks?|indexed chunks?)\\b",
       [
@@ -407,7 +416,7 @@
     ],
     [
       "monitoring",
-      "\\b(cloudwatch|x ray|monitoring|observability)\\b",
+      "\\b(cloudwatch|x ray|monitor|monitors|monitoring|observability)\\b",
       [
         43,
         12,

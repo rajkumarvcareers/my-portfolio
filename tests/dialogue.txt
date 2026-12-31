@@ -157,3 +157,9 @@ Privacy|How do I contact him?|LinkedIn;Mobile;Email
 Privacy|Please share his email|@|Mobile
 Citations|Describe Raj's work|HCL;LangGraph
 Citations|Explain the knowledge assistant|knowledge;document
+Employment|Where has Raj worked, in order?|Wipro;HCL;Zytcode
+Unknown|Did Raj cut support costs by 40%?|documented|40
+Projects|Is the reporting assistant at Wipro?|Wipro;reporting|ticket
+AWS|Does he use Python as part of AWS?|Python;AWS;ECS
+AWS|Explain his deployment on AWS|ECS;AWS
+Follow-up|What does he monitor there?|CloudWatch;HCL|Wipro|HCL Technologies

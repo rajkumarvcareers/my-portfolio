@@ -106,7 +106,7 @@ def test_graph_contract():
 
     def mock(req):
         calls.append(req)
-        return httpx.Response(503) if len(calls) == 1 else complete()
+        return complete()
 
     app = create_app(settings(), httpx.MockTransport(mock))
     response = call(app)
@@ -119,7 +119,7 @@ def test_graph_contract():
         and metrics["tokens"] == 61
         and metrics["done"]
     )
-    assert len(calls) == 2 and KEY not in response.text
+    assert len(calls) == 1 and KEY not in response.text
     request = calls[0]
     assert str(request.url) == "https://api.openai.com/v1/responses"
     assert request.headers["authorization"] == "Bearer " + KEY
@@ -612,7 +612,16 @@ def test_gateway_quota_and_failures(quota_store, caplog):
     assert (
         response.status_code == 429 and 1 <= int(response.headers["Retry-After"]) <= 60
     )
-    assert not response.content and len(requests) == 1
+    assert (
+        response.json()
+        == {
+            "error": {
+                "code": "visitor_minute",
+                "retry_after": int(response.headers["Retry-After"]),
+            }
+        }
+        and len(requests) == 1
+    )
     assert "192.0.2." not in caplog.text and KEY not in caplog.text
 
 
@@ -702,3 +711,139 @@ def test_visitor_daily_key(monkeypatch):
         assert secret.get_secret_value.call_count == 2
     finally:
         _visitor_key.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "index,label,window",
+    [
+        (0, "global_minute", 60),
+        (1, "global_day", 86400),
+        (2, "visitor_minute", 60),
+        (3, "visitor_day", 86400),
+    ],
+)
+def test_limit_reason(quota_store, monkeypatch, index, label, window):
+    from backend.quota import gateway_address
+    from types import SimpleNamespace
+
+    monkeypatch.setattr("backend.quota.time", SimpleNamespace(time=lambda: 1704067215))
+    quota_store.failure = ["None"] * 4
+    quota_store.failure[index] = "ConditionalCheckFailed"
+    config = settings().model_copy(
+        update={"quota_table": "limits", "visitor_secret_id": "test"}
+    )
+    requests = []
+    service = create_app(config, httpx.MockTransport(lambda r: requests.append(r)))
+    import backend.main as main
+
+    monkeypatch.setattr(
+        main,
+        "gateway_address",
+        SimpleNamespace(
+            set=lambda _: gateway_address.set("192.0.2.11"), reset=gateway_address.reset
+        ),
+    )
+    r = call(service)
+    assert r.status_code == 429 and not requests
+    assert r.json()["error"] == {"code": label, "retry_after": window - 15}
+    assert int(r.headers["Retry-After"]) == window - 15
+
+
+@pytest.mark.parametrize(
+    "status,code,delay,expected",
+    [
+        (429, "insufficient_quota", None, "provider_quota"),
+        (429, "billing_hard_limit_reached", None, "provider_quota"),
+        (429, "rate_limit_exceeded", "45", "provider_rate"),
+        (429, "rate_limit_exceeded", "bad", "provider_rate"),
+        (429, "rate_limit_exceeded", None, "provider_rate"),
+        (503, "service_unavailable", None, None),
+        (504, "timeout", None, None),
+        (502, "unavailable", None, None),
+    ],
+)
+def test_upstream_limit(status, code, delay, expected):
+    requests = []
+
+    def provider(req):
+        requests.append(req)
+        return httpx.Response(
+            status,
+            json={"error": {"code": code, "message": KEY}},
+            headers={"Retry-After": delay} if delay else {},
+        )
+
+    r = call(create_app(settings(), httpx.MockTransport(provider)))
+    assert len(requests) == 1 and KEY not in r.text
+    if expected:
+        assert r.status_code == 429 and r.json()["error"] == {
+            "code": expected,
+            "retry_after": 45 if delay == "45" else None,
+        }
+        assert r.headers.get("retry-after") == ("45" if delay == "45" else None)
+    else:
+        assert r.status_code == 502
+
+
+@pytest.mark.parametrize(
+    "q,prev,expected",
+    [
+        ("What is his total experience?", "", "4+ years"),
+        (
+            "What about excluding the internship?",
+            "total experience",
+            "3 years and 11 months",
+        ),
+        (
+            "What about including it?",
+            "total experience excluding internship",
+            "4+ years",
+        ),
+        ("How much experience does he have at HCL?", "", "3 years and 4 months"),
+        ("What about Wipro?", "how long at HCL", "7 months"),
+        ("What was his role there?", "Wipro", "Project Engineer"),
+        ("How long was his internship?", "Wipro", "8 months"),
+        (
+            "Which company pays his salary?",
+            "",
+            "Global Edge Technologies Private Limited",
+        ),
+        ("Who is his current employer?", "", "HCL Technologies"),
+        ("Who is his payroll employer?", "", "Global Edge"),
+        ("Is he on third-party payroll?", "", "Global Edge"),
+        ("Explain his employment arrangement", "", "Global Edge"),
+        ("Did he work at Google?", "", "does not list employment at Google"),
+        (
+            "What was his role at Microsoft?",
+            "",
+            "does not list employment at Microsoft",
+        ),
+        ("Did he work at Amazon?", "", "does not list employment at Amazon"),
+        ("Thanks!", "", "welcome"),
+        ("Hello", "", "Hi!"),
+        ("What can you do?", "", "skills"),
+    ],
+)
+def test_routed_without_provider(monkeypatch, q, prev, expected):
+    from backend import tenure
+    from datetime import datetime
+
+    class January(datetime):
+        @classmethod
+        def now(cls, tz):
+            return cls(2027, 1, 2, tzinfo=tz)
+
+    monkeypatch.setattr(tenure, "datetime", January)
+    calls = []
+    monkeypatch.setattr(Budget, "reserve", lambda *a, **kw: calls.append("budget"))
+    response = call(
+        create_app(settings(), httpx.MockTransport(lambda req: calls.append(req))),
+        {"q": q, "prev": prev},
+    )
+    assert not calls and response.is_success
+    sources, answer, done = map(json.loads, response.text.splitlines())
+    assert expected in answer["delta"] and done["model"] is None
+    if done["ranking"] == "Conversation":
+        assert not sources["ids"]
+    else:
+        assert sources["ids"] and "CloudWatch" not in answer["delta"]

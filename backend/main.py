@@ -5,16 +5,18 @@ import time
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from .config import DATA, ROOT, Settings
+from .employment import normalize
 from .models import BLOCKED, Question, Rejected
 from .openai_api import Provider
 from .pipeline import compile_graph
 from .quota import Budget, Limited, gateway_address
 from .retrieval import Catalog, read_passages
-from .tenure import calculation
+from .routing import matches, resolve
 
 HEADERS = {
     "Cache-Control": "no-store",
@@ -48,7 +50,9 @@ async def parse(request: Request, settings: Settings) -> Question:
         question = Question.model_validate_json(body)
     except ValidationError:
         raise Rejected(400) from None
-    if BLOCKED.search(question.q) or BLOCKED.search(question.prev.strip()):
+    if (
+        BLOCKED.search(question.q) and not matches("payQuestion", normalize(question.q))
+    ) or BLOCKED.search(question.prev.strip()):
         raise Rejected(422)
     return question
 
@@ -96,9 +100,8 @@ def create_app(settings: Settings, transport=None):
             token = gateway_address.set(source)
             try:
                 async with asyncio.timeout(settings.timeout_ms / 1000):
-                    state = calculation(question, catalog) or await graph.ainvoke(
-                        {"question": question}
-                    )
+                    question, direct = resolve(question, catalog)
+                    state = direct or await graph.ainvoke({"question": question})
             finally:
                 gateway_address.reset(token)
             answer = state["result"]
@@ -132,8 +135,14 @@ def create_app(settings: Settings, transport=None):
                 media_type="application/x-ndjson",
             )
         except Limited as error:
-            return Response(
-                status_code=429, headers={**HEADERS, "Retry-After": str(error.delay)}
+            headers = dict(HEADERS)
+            if error.delay is not None:
+                headers["Retry-After"] = str(error.delay)
+            log.warning(json.dumps({"event": "chat_limited", "source": error.code}))
+            return JSONResponse(
+                {"error": {"code": error.code, "retry_after": error.delay}},
+                status_code=429,
+                headers=headers,
             )
         except Rejected as error:
             status = error.status

@@ -8,7 +8,7 @@ from langgraph.graph import END, START, StateGraph
 from .employment import correct
 from .models import Passage, Question, Rejected
 from .openai_api import Completion, Provider, check_citations
-from .quota import Budget
+from .quota import Budget, Limited
 from .retrieval import Catalog, Ranked, topic
 
 
@@ -31,7 +31,7 @@ def compile_graph(catalog: Catalog, provider: Provider, budget: Budget):
         settings = provider.settings
         if not settings.api_key and not settings.secret_arn:
             raise Rejected(503)
-        if not await budget.reserve():
+        if not await budget.reserve(classify=True):
             raise Rejected(429)
         start = perf_counter()
         ranking = rows.method if isinstance(rows, Ranked) else "Metadata"
@@ -46,6 +46,12 @@ def compile_graph(catalog: Catalog, provider: Provider, budget: Budget):
                     vector = (await provider.embed([correct(topic(question))[0]]))[0]
                     rows = catalog.fuse(rows, vector)
                     ranking = "FAISS hybrid"
+            except Limited as exc:
+                if exc.code == "provider_quota":
+                    raise
+                logging.getLogger(__name__).warning(
+                    '{"event":"embedding_rate_limited"}'
+                )
             except Exception:  # noqa: BLE001 - provider errors must never leak across this boundary
                 logging.getLogger(__name__).warning(
                     '{"event":"semantic_ranking_unavailable"}'

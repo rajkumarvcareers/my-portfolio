@@ -1,7 +1,7 @@
 {
   "roles": [
     {
-      "alias": "hcl|global edge",
+      "alias": "hcl|hcltech|global edge",
       "period": "current",
       "role": 2,
       "duties": [
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "alias": "zytcode",
+      "alias": "zytcode|zyt code",
       "period": "internship",
       "role": 13,
       "duties": [
@@ -258,6 +258,14 @@
     }
   ],
   "topics": [
+    [
+      "azure",
+      "\\bazure openai\\b",
+      [
+        42,
+        5
+      ]
+    ],
     [
       "deployment",
       "\\b(?:deploy\\w* (?:to |on |using )?aws|aws deployment\\w*|python (?:as part of |on |and |with )aws)\\b",
@@ -534,5 +542,51 @@
     "cloud",
     "present",
     "profiles"
-  ]
+  ],
+  "routing": {
+    "social": [
+      [
+        "(?:hi|hey|hello|greetings|good (?:morning|evening|afternoon))(?: there| raj(?: ai)?)?",
+        "Hi! I’m Raj AI. What would you like to know about Raj’s work or projects?"
+      ],
+      [
+        "(?:thanks|thank you very much|thank you|thx|appreciate it|many thanks)(?: a lot| so much| very much| raj| for (?:that|your help|the help))?",
+        "You’re welcome! Feel free to ask about Raj’s experience or projects."
+      ],
+      [
+        "(?:ok|okay|sure|got it|cool|great|sounds good|understood|nice|perfect)(?: thanks)?",
+        "Sure! Let me know if you’d like to explore anything else."
+      ],
+      [
+        "(?:bye|goodbye|see you|take care|good night|thanks bye)",
+        "Thanks for visiting Raj’s portfolio. Have a great day!"
+      ],
+      [
+        "(?:how are you(?: doing)?|how s it going|what s up)",
+        "I’m ready to help. What would you like to know about Raj?"
+      ],
+      [
+        "(?:what can (?:you|i) (?:do|ask)(?: you| here)?|who are you|help|can you help me|what do you do|what can you tell me)",
+        "I’m Raj AI. I can explain Raj’s experience, skills and AI projects, or help you find his résumé and contact details."
+      ],
+      [
+        "(?:clarify|please clarify|can you clarify|what do you mean|i don t understand|come again)",
+        "Which part would you like me to explain in more detail?"
+      ]
+    ],
+    "prefix": "^(?:thanks|thank you|hi|hello|hey|okay|ok)(?: so much)?(?: but)? ",
+    "payQuestion": "^(?:which (?:company|organization)|who) pays (?:(?:raj s|his) salary|raj|him)$",
+    "payroll": "\\b(?:payroll|global edge(?!.*(?:tenure|experience))|directly employed|direct employee|employment arrangement|salary payer|employed directly)\\b",
+    "current": "^(?:(?:who|what|which) (?:is |s )?(?:raj s |his )?(?:current )?(?:employer|company|workplace)|where (?:does|is) (?:raj|he) (?:work|working)(?: now| currently)?)$",
+    "entity": "\\b(?:at|employed by|works? for|worked for|working for|employed with|employed at|join(?:ed)?) (.+)$",
+    "job": "\\b(?:do|did|work(?:s|ed|ing)?|job|career|role|responsibilities|position|experience|internship|employ\\w*|join(?:ed)?|tenure|time|long|duties|project\\w*)\\b",
+    "tech": "\\b(?:aws|amazon web services|azure openai|azure|google cloud|amazon bedrock|python|fastapi|rag|langchain|langgraph|docker|faiss|flask|django|sql|redis|api|devops|ai|backend)\\b",
+    "omit": "\\b(?:exclud\\w*|without|omit\\w*|minus|not (?:counting|including)|full time|leave out|excluding|apart from)\\b",
+    "add": "\\b(?:includ\\w*|counting|with (?:the |his )?internship|add (?:it|that) back)\\b",
+    "follow": "^(?:and |how about |what about )?(?:at |for |only )?(?:his |the )?(?:there|that company|internship|previous role|current role|full time|it|that|employer)(?: only)?$",
+    "duration": "\\b(?:tenure|overall experience|years of experience|full time experience|how much time|months of experience|experience in months|how many months|length of (?:his |the )?internship)\\b",
+    "role": "^(?:(?:what (?:was|is) |explain |describe )?(?:raj s |his |the )?(?:job title|designation|role|position)(?: there| at .+)?)$",
+    "excludeEntity": "^(?:the company|his company|that company|his current company|the time|a time|least|scale|an? |the |work$|[0-9])",
+    "payrollField": "On payroll of (.+? Limited)\\b"
+  }
 }

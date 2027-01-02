@@ -15,7 +15,7 @@
     "build": "node --env-file-if-exists=.env --import tsx scripts/build.js",
     "dev": "npm run build && python -m uvicorn backend.main:app --host 127.0.0.1 --port 8787",
     "check": "tsc && node --import tsx --test tests/retrieval.test.js && python -m pytest -q",
-    "test": "npm run build && npm run check && node tests/browser.js && node tests/audit.js && node --import tsx tests/dialogue.js && node --import tsx --test tests/conversation.test.js && node tests/network.js",
+    "test": "npm run build && npm run check && node tests/browser.js && node tests/audit.js && node --import tsx tests/dialogue.js && node --import tsx --test tests/conversation.test.js && node tests/network.js && node --import tsx tests/routing.js && node tests/limits.js",
     "visual": "npm run build && node tests/visual.js"
   }
 }

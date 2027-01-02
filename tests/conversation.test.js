@@ -129,3 +129,39 @@ test('project context is canonical and changes on a new topic', async (t) => {
     ['', 'ticket agent', 'ticket agent', '', 'conversational search'],
   );
 });
+
+test('a provider answer, quota failure and offline turn retain one project', async (t) => {
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () =>
+    ++calls === 1
+      ? reply('Raj built a ticket resolution agent [35].', [35])
+      : new Response('{}', { status: 429, headers: { 'Retry-After': '40' } }),
+  );
+  const generated = await request('Explain the ticket project');
+  assert.equal(generated.metrics.model, 'fixture');
+  const fallback = await request('Explain that in more technical detail', generated.state);
+  assert.equal(fallback.limit.code, 'unknown');
+  assert.equal(fallback.state.active_project, 'ticket agent');
+  assert.match(fallback.answer, /LangGraph/);
+  const offline = await resolveAnswer(
+    'Go deeper',
+    fallback.state,
+    '',
+    new AbortController().signal,
+    () => {},
+  );
+  assert.equal(offline.state.active_project, 'ticket agent');
+  assert.doesNotMatch(offline.answer, /Wipro/);
+  assert.equal(calls, 2);
+});
+test('countdown uses the server window and stops at expiry', async (t) => {
+  const { rateLimit, notice } = await import('../frontend/src/chat/limits.js');
+  const now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const limit = await rateLimit(new Response('{}', { headers: { 'Retry-After': '45' } }));
+  assert.match(notice(limit), /45s/);
+  Date.now.mock.mockImplementation(() => now + 17000);
+  assert.match(notice(limit), /28s/);
+  Date.now.mock.mockImplementation(() => now + 45001);
+  assert.match(notice(limit), /retry now/);
+});

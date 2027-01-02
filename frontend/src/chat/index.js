@@ -1,3 +1,4 @@
+import { notice as limitNotice } from './limits';
 import template from './panel.html';
 import styles from '../styles/chat.css';
 import { button, element, display } from './view';
@@ -50,7 +51,9 @@ export function mountChat() {
     cancelled: ['Request cancelled', 'Stopped here · A request may have reached the server'],
     error: ['Search unavailable', 'No answer available'],
   };
+  let timer, cooldown;
   function status(key) {
+    clearInterval(timer);
     [get('#state').textContent, get('#privacy').textContent] = states[key];
   }
   let request;
@@ -86,6 +89,7 @@ export function mountChat() {
     send.textContent = 'Send';
     input.required = true;
     silence();
+    clearInterval(timer);
     topics.length = 0;
     get('#state').textContent = 'Portfolio sources';
     get('#privacy').textContent = notice;
@@ -131,9 +135,20 @@ export function mountChat() {
         (key) => {
           if (!signal.aborted) status(key);
         },
+        cooldown,
       );
       signal.throwIfAborted();
       status(result.metrics ? 'generated' : result.attempted ? 'fallback' : 'local');
+      if (result.limit) {
+        cooldown = result.limit;
+        get('#state').textContent = 'Local portfolio answer';
+        const tick = () => {
+          get('#privacy').textContent = limitNotice(cooldown);
+          if (!(cooldown.until > Date.now())) clearInterval(timer);
+        };
+        if (cooldown.until > Date.now()) timer = setInterval(tick, 1000);
+        tick();
+      }
       log.querySelectorAll('.again').forEach((node) => node.remove());
       display(
         turn,
@@ -142,7 +157,7 @@ export function mountChat() {
         () => toggle(false),
         () => ask(question, true),
       );
-      topics.push(result.context || '');
+      topics.push(result.state || result.context || '');
       if (topics.length > 10) topics.shift();
     } catch {
       if (request?.signal !== signal) return;

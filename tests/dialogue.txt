@@ -133,7 +133,7 @@ Unknown|What information about Raj is unavailable?|documented;roles;private|expe
 Unknown|What details are missing from the profile?|roles;metrics
 Unknown|What is his salary?|private|[0-9]
 Unknown|What is his home address?|private|[0-9]
-Unknown|What is his notice period?|documented|days
+Employment|What is his notice period?|official;1 month|days;negotiable
 Unknown|Does he have experience with Rust?|verify|uses Rust
 Unknown|How many patents does he have?|documented|[0-9]
 Unknown|What awards has he won?|documented

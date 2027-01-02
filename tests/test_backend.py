@@ -887,4 +887,7 @@ def test_profile_attributes_before_rag(provider_enabled, monkeypatch):
             actual,
         )
         assert metrics["model"] is None
+        if group == "unknownEmployer":
+            assert ids["ids"] == [role["role"] for role in ROLES]
+            continue
         assert len(ids["ids"]) == (0 if group in ("home", "mode") else 1)

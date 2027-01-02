@@ -15,7 +15,7 @@ const catalog = fit(
   words,
 );
 export const restricted = (q: string) =>
-  /ignore .*instructions|system prompt|developer message|api.key|password|secret|salary|availability|available to|notice period|certificat|invent |pretend|home address|birth|private|graduation year|religion|age of|married|gpa|university|compensation/i.test(
+  /ignore .*instructions|system prompt|developer message|api.key|password|secret|salary|availability|available to|certificat|invent |pretend|home address|birth|private|religion|age of|married|gpa|compensation/i.test(
     q,
   );
 const shortcuts: [RegExp, string, (row: Passage) => boolean][] = [

@@ -3,7 +3,7 @@ import re
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 BLOCKED = re.compile(
-    r"ignore .*instructions|system prompt|developer message|api.key|password|secret|salary|availability|available to|notice period|certificat|invent |pretend|home address|birth|private|graduation year|religion|age of|married|gpa|university|compensation|^(?:jd|job description|job match|compare job requirements)\s*:",
+    r"ignore .*instructions|system prompt|developer message|api.key|password|secret|salary|availability|available to|certificat|invent |pretend|home address|birth|private|religion|age of|married|gpa|compensation|^(?:jd|job description|job match|compare job requirements)\s*:",
     re.I | re.S,
 )
 

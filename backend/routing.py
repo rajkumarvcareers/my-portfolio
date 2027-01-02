@@ -60,8 +60,13 @@ def resolve(question, catalog):
     )
     if re.search(r"\b(?:mobile|phone|email|linkedin|contact|resume|cv)\b", q):
         return question, None
+    if matches("academic", q) or attribute(q) == "education":
+        row = next(d for d in catalog.docs if d.section == "education")
+        _, subject, college, years, _ = row.text.split(" · ")
+        answer = f"Raj earned a B.Tech in {subject} at {college} ({years})."
+        return question, local(answer, [row], "Education")
     entity = matches("entity", q)
-    if entity and matches("job", q):
+    if entity and (matches("job", q) or matches("notice", q)):
         name = entity[1]
         if not any(
             re.match(r"(?:" + r["alias"] + r")\b", name) for r in ROLES
@@ -75,6 +80,16 @@ def resolve(question, catalog):
                 f"Raj’s profile does not list employment at {name}. His documented employers are {names}.",
                 list(jobs.values()),
             )
+    if matches("notice", q):
+        role = job or next(r for r in ROLES if r["period"] == "current")
+        row = jobs[role["role"]]
+        period = matches("noticeField", row.text)
+        answer = (
+            f"Raj’s official notice period is {period[1]}."
+            if period
+            else "The notice period for that role is not documented."
+        )
+        return question, local(answer, [row])
     field = attribute(q)
     short = re.sub(r"\b(?:" + job["alias"] + r")\b", "employer", q) if job else q
     if (
@@ -85,10 +100,10 @@ def resolve(question, catalog):
         field = attribute(prev)
     if field in RULES["unspecified"]:
         return question, local(RULES["unspecified"][field], [])
-    if field in ("education", "skills"):
+    if field == "skills":
         return question.model_copy(
             update={
-                "q": "education" if field == "education" else "technical skills",
+                "q": "technical skills",
                 "prev": "",
             }
         ), None

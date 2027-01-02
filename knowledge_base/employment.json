@@ -588,8 +588,11 @@
     "follow": "^(?:and |how about |what about )?(?:at |for |only )?(?:his |the )?(?:there|that company|internship|previous role|current role|full time|it|that|employer)(?: only)?$",
     "duration": "\\b(?:tenure|overall experience|years of experience|full time experience|how much time|months of experience|experience in months|how many months|length of (?:his |the )?internship)\\b",
     "role": "^(?:(?:what (?:was|is) |explain |describe )?(?:raj s |his |the )?(?:job title|designation|role|position)(?: there| at .+)?)$",
-    "excludeEntity": "^(?:the company|his company|that company|his current company|the time|a time|least|scale|an? |the |work$|[0-9])|^home$",
+    "excludeEntity": "^(?:(?:his |the )?(?:current )?payroll|the company|his company|that company|his current company|the time|a time|least|scale|an? |the |work$|[0-9])|^home$",
     "payrollField": "On payroll of (.+? Limited)\\b",
+    "noticeField": "Official notice period: ([^.]+)",
+    "notice": "\\bnotice (?:period|duration|length|time)|\\bhow much notice\\b",
+    "academic": "\\b(?:college|university|institute|degree|academic details|academic background|graduat(?:e|ed|ion)|b ?tech|vnr|vjiet|where did (?:raj|he) study)\\b",
     "attributes": {
       "residence": "\\b(?:home town|hometown|home city|native place|residential|residence|reside[sd]?|living in|lives? in|where (?:does|did) (?:he|raj) (?:currently )?live|where (?:is|was) (?:he|raj) (?:originally )?from|where was (?:he|raj) born|where (?:is|was) (?:he|raj) living|city (?:does|did) (?:he|raj) live)\\b|^(?:where|what city|which city).*\\b(?:live|reside|living|residing|grew up|grow up)\\b|\\b(?:residential address|home location|native city|place of residence|home town|place of birth|from originally)\\b",
       "arrangement": "\\b(?:remote(?:ly)?(?! (?:api|server|repository|storage|database))|on site|onsite|in person|wfh|work(?:s|ing|ed)? from (?:home|the office|office)|work at home|work(?:ing)? (?:mode|arrangement)|hybrid (?:work|working|role|job|schedule)|(?:work|working|role|job|is he) (?:in a )?hybrid(?! retrieval| search))\\b",

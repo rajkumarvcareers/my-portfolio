@@ -1,6 +1,11 @@
+import { knowledge } from '../../../shared/knowledge.ts';
 import { tenureAnswer } from '../../../shared/tenure.ts';
 // Short, independently edited fact phrases keyed by stable evidence IDs.
 // Combine selected facts at runtime. Never display the retrieval document.
+export function academicAnswer(row) {
+  const [, subject, college, years] = row.text.split(' · ');
+  return `Raj earned a B.Tech in ${subject} at ${college} (${years}).`;
+}
 const work = {
   3: 'designs enterprise retrieval-augmented generation (RAG) pipelines that combine keyword search with vector matching',
   4: 'builds LangGraph multi-agent workflows to classify and resolve support tickets',
@@ -43,7 +48,7 @@ const facts = {
   51: 'EventBridge, Step Functions and Celery coordinate ingestion and index updates.',
   52: 'Prompt chains turn incident histories into briefs. CloudWatch and X-Ray help diagnose bottlenecks.',
   53: 'Lambda splits S3 files into chunks. Each chunk is embedded and indexed with metadata pointing back to its source.',
-  54: 'Raj holds a B.Tech in Electronics and Communication Engineering.',
+  54: academicAnswer(knowledge.find((d) => d.id === 54)),
 };
 export function summarize(q, local) {
   const { rows, tool } = local;

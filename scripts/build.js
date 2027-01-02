@@ -2,6 +2,14 @@ import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { knowledge } from '../shared/knowledge.ts';
+import profile from '../knowledge_base/employment.json' with { type: 'json' };
+const current = profile.roles.find((role) => role.period === 'current');
+const notice = knowledge
+  .find((d) => d.id === current.role)
+  .text.match(new RegExp(profile.routing.noticeField))[1];
+const [, , college, studyYears] = knowledge
+  .find((d) => d.section === 'education')
+  .text.split(' · ');
 const read = (file) => readFileSync('frontend/' + file, 'utf8').trim();
 const site = new URL(process.env.SITE_URL || 'https://rajkumarv.in');
 const api = process.env.CHAT_API_URL || '/api/chat';
@@ -25,6 +33,9 @@ function render(file) {
     .replaceAll('{{api}}', api)
     .replace(/{{section:(\w+)}}/g, (_, name) => render(name + '.html'))
     .replace(/{{((?:jobs|projects)-\d+)}}/g, (_, name) => read('content/' + name + '.html'))
+    .replaceAll('{{college}}', college)
+    .replaceAll('{{studyYears}}', studyYears)
+    .replaceAll('{{notice}}', notice)
     .replace('{{skills}}', cards);
 }
 const html = render('index.html');

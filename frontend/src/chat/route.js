@@ -1,6 +1,7 @@
 import data from '../../../knowledge_base/employment.json' with { type: 'json' };
 import { knowledge } from '../../../shared/knowledge.ts';
 import { correct } from '../../../shared/employment.ts';
+import { academicAnswer } from './local';
 import { restricted } from '../../../shared/search.ts';
 import { tenureAnswer } from '../../../shared/tenure.ts';
 
@@ -77,10 +78,14 @@ export function route(input, prior) {
     previous = priorRole(state.active_employer || state.topic);
   if (/\b(?:mobile|phone|email|linkedin|contact|resume|cv)\b/.test(q))
     return { q: input, prev: '' };
+  if (match('academic', q) || new RegExp(rules.attributes.education).test(q)) {
+    const row = knowledge.find((d) => d.section === 'education');
+    return local(academicAnswer(row), 'education', [row], memory('education'));
+  }
   const entity = q.match(new RegExp(rules.entity))?.[1];
   if (
     entity &&
-    match('job', q) &&
+    (match('job', q) || match('notice', q)) &&
     !jobs.some((j) => new RegExp('^(?:' + j.alias + ')\\b').test(entity)) &&
     !match('excludeEntity', entity)
   ) {
@@ -99,6 +104,18 @@ export function route(input, prior) {
       memory('unknown_employer'),
     );
   }
+  if (match('notice', q)) {
+    const r = job || current;
+    const period = r.row.text.match(new RegExp(rules.noticeField))?.[1];
+    return local(
+      period
+        ? 'Raj’s official notice period is ' + period + '.'
+        : 'The notice period for that role is not documented.',
+      'notice',
+      [r.row],
+      memory('notice', r.workplace),
+    );
+  }
   // Resolve the field independently of the employer. A correction can
   // retain Wipro even when it no longer contains the employer's name.
   let field = Object.keys(rules.attributes).find((key) =>
@@ -113,9 +130,7 @@ export function route(input, prior) {
     field = state.intent;
   if (field && Object.hasOwn(rules.unspecified, field))
     return local(rules.unspecified[field], field, [], memory(field));
-  if (field === 'education' || field === 'skills') {
-    return { q: field === 'education' ? 'education' : 'technical skills', prev: '' };
-  }
+  if (field === 'skills') return { q: 'technical skills', prev: '' };
   if (
     field &&
     !match('payroll', q) &&

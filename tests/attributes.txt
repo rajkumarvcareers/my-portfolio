@@ -42,3 +42,11 @@ place|Where does Raj work now?|HCL;Bengaluru|Global Edge
 place|Tell me his location at HCLTech|Bengaluru;Karnataka|RAG
 home|Which city does Raj live in?|not documented|Bengaluru
 mode|Does he work at home?|not documented|Bengaluru;CloudWatch
+education|What is his education?|B.Tech;Electronics;VNR VJIET;2018–2022|FastAPI
+education|Where did Raj study?|VNR VJIET;2018–2022|HCL
+education|Which college did he attend?|VNR VJIET|Wipro
+education|What is his graduation year?|2022|HCL
+notice|What is his official notice period?|official;1 month|days;weeks
+notice|What is the notice period at his payroll organization?|1 month|days;weeks
+notice|What was his notice period at Wipro?|not documented|1 month
+unknownEmployer|What is his notice period at Google?|does not list employment at Google|1 month

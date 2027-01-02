@@ -165,3 +165,27 @@ test('countdown uses the server window and stops at expiry', async (t) => {
   Date.now.mock.mockImplementation(() => now + 45001);
   assert.match(notice(limit), /retry now/);
 });
+
+test('location correction after generated and limited Wipro answers stays local', async (t) => {
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () =>
+    ++calls === 1
+      ? reply('Raj developed Python APIs at Wipro [8].', [8])
+      : new Response('{}', { status: 429 }),
+  );
+  for (const generated of [true, false]) {
+    const start = await request('Tell me about his Wipro experience');
+    assert.equal(Boolean(start.metrics), generated);
+    if (!generated) assert.equal(start.limit.code, 'unknown');
+    const where = await request('No, I mean his working location.', start.state);
+    assert.match(where.answer, /Wipro Technologies in Hyderabad, Telangana, India/);
+    assert.deepEqual(
+      where.rows.map((row) => row.id),
+      [8],
+    );
+    const city = await request('Just tell me the city.', where.state);
+    assert.equal(city.answer, 'Hyderabad.');
+    assert.equal(city.attempted, undefined);
+  }
+  assert.equal(calls, 2);
+});

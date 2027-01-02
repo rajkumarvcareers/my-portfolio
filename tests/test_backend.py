@@ -847,3 +847,44 @@ def test_routed_without_provider(monkeypatch, q, prev, expected):
         assert not sources["ids"]
     else:
         assert sources["ids"] and "CloudWatch" not in answer["delta"]
+
+
+@pytest.mark.parametrize("provider_enabled", [True, False])
+def test_profile_attributes_before_rag(provider_enabled, monkeypatch):
+    """The same labeled fixtures drive the browser router and direct FastAPI requests."""
+    import re
+    from backend.employment import DATASET
+    from backend.employment import ROLES
+
+    calls = []
+    config = settings()
+    if not provider_enabled:
+        config = config.model_copy(update={"api_key": None})
+    service = create_app(config, httpx.MockTransport(lambda req: calls.append(req)))
+    monkeypatch.setattr(Budget, "reserve", lambda *a, **kwargs: calls.append("budget"))
+    rows = {r.id: r for r in read_passages()}
+    for role in ROLES:
+        row = rows[role["role"]]
+        city = row.text.split(" · ")[2].split(",")[0]
+        assert city == DATASET["workplaces"][role["workplaceKey"]]["city"]
+    for line in Path(__file__).with_name("attributes.txt").read_text().splitlines():
+        group, thread, want, avoid = line.split("|")
+        if group in ("other", "duties"):
+            continue
+        turns = thread.split(">")
+        # Supply the previous canonical employer for the stateless HTTP contract.
+        prior = " ".join(turns[:-1])
+        resp = call(service, {"q": turns[-1], "prev": prior})
+        assert resp.is_success and not calls, thread
+        ids, answer, metrics = map(json.loads, resp.text.splitlines())
+        actual = re.sub(r" \[\d+\]", "", answer["delta"])
+        assert all(re.search(s, actual, re.I) for s in want.split(";")), (
+            thread,
+            actual,
+        )
+        assert not any(re.search(s, actual, re.I) for s in avoid.split(";")), (
+            thread,
+            actual,
+        )
+        assert metrics["model"] is None
+        assert len(ids["ids"]) == (0 if group in ("home", "mode") else 1)

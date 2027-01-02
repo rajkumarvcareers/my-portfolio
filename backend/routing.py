@@ -25,6 +25,17 @@ def local(text, rows, kind="Employment"):
     }
 
 
+def attribute(q):
+    return next(
+        (
+            field
+            for field, pattern in RULES["attributes"].items()
+            if re.search(pattern, q)
+        ),
+        None,
+    )
+
+
 def resolve(question, catalog):
     raw = normalize(question.q)
     for pattern, answer in RULES["social"]:
@@ -34,7 +45,21 @@ def resolve(question, catalog):
     prev = normalize(correct(question.prev)[0])
     jobs = {r.id: r for r in catalog.docs if any(j["role"] == r.id for j in ROLES)}
     job = employer(q)
-    prior = employer(prev)
+    prior = employer(prev) or next(
+        (
+            r
+            for r in ROLES
+            if (r["period"] == "previous" and PAT["previous"].search(prev))
+            or (
+                r["period"] == "internship"
+                and PAT["intern"].search(prev)
+                and not PAT["tenure"].search(prev)
+            )
+        ),
+        None,
+    )
+    if re.search(r"\b(?:mobile|phone|email|linkedin|contact|resume|cv)\b", q):
+        return question, None
     entity = matches("entity", q)
     if entity and matches("job", q):
         name = entity[1]
@@ -50,10 +75,62 @@ def resolve(question, catalog):
                 f"Raj’s profile does not list employment at {name}. His documented employers are {names}.",
                 list(jobs.values()),
             )
+    field = attribute(q)
+    short = re.sub(r"\b(?:" + job["alias"] + r")\b", "employer", q) if job else q
     if (
-        matches("payQuestion", q)
-        or matches("current", q)
-        or (matches("payroll", q) and not PAT["tenure"].search(q))
+        not field
+        and matches("attributeFollow", short)
+        and attribute(prev) in ("location", "city", "designation")
+    ):
+        field = attribute(prev)
+    if field in RULES["unspecified"]:
+        return question, local(RULES["unspecified"][field], [])
+    if field in ("education", "skills"):
+        return question.model_copy(
+            update={
+                "q": "education" if field == "education" else "technical skills",
+                "prev": "",
+            }
+        ), None
+    if (
+        field
+        and not matches("payroll", q)
+        and not matches("duration", q)
+        and not PAT["tenure"].search(q)
+    ):
+        period = (
+            "internship"
+            if PAT["intern"].search(q)
+            else "previous"
+            if PAT["previous"].search(q)
+            else "current"
+            if matches("nowPlace", q)
+            else "previous"
+            if matches("pastPlace", q) and not prior
+            else None
+        )
+        role = (
+            job
+            or next((r for r in ROLES if r["period"] == period), None)
+            or prior
+            or next(r for r in ROLES if r["period"] == "current")
+        )
+        row = jobs[role["role"]]
+        title = row.text.split(" · ", 1)[0]
+        location = DATASET["workplaces"][role["workplaceKey"]]
+        city = location["city"]
+        place = ", ".join([city, location["state"], location["country"]])
+        answer = {
+            "city": city + ".",
+            "location": RULES["locationTemplates"][role["period"]].format(
+                employer=row.title, place=place
+            ),
+            "designation": title + (" at " + row.title if job else "") + ".",
+            "employer": row.title + ".",
+        }
+        return question, local(answer[field], [row])
+    if matches("payQuestion", q) or (
+        matches("payroll", q) and not PAT["tenure"].search(q)
     ):
         role = (
             job
@@ -62,6 +139,8 @@ def resolve(question, catalog):
         )
         row = jobs[role["role"]]
         payroll = matches("payrollField", row.text)
+        if payroll and matches("payName", q):
+            return question, local(payroll[1] + ".", [row])
         text = (
             f"Raj works at {row.title} and is on the payroll of {payroll[1]}."
             if payroll

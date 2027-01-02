@@ -19,7 +19,8 @@
         6,
         3,
         4
-      ]
+      ],
+      "workplaceKey": "Bengaluru"
     },
     {
       "alias": "wipro",
@@ -38,7 +39,8 @@
         9,
         10,
         11
-      ]
+      ],
+      "workplaceKey": "Hyderabad"
     },
     {
       "alias": "zytcode|zyt code",
@@ -55,7 +57,8 @@
         14,
         15,
         17
-      ]
+      ],
+      "workplaceKey": "Bengaluru"
     }
   ],
   "patterns": {
@@ -577,16 +580,52 @@
     "prefix": "^(?:thanks|thank you|hi|hello|hey|okay|ok)(?: so much)?(?: but)? ",
     "payQuestion": "^(?:which (?:company|organization)|who) pays (?:(?:raj s|his) salary|raj|him)$",
     "payroll": "\\b(?:payroll|global edge(?!.*(?:tenure|experience))|directly employed|direct employee|employment arrangement|salary payer|employed directly)\\b",
-    "current": "^(?:(?:who|what|which) (?:is |s )?(?:raj s |his )?(?:current )?(?:employer|company|workplace)|where (?:does|is) (?:raj|he) (?:work|working)(?: now| currently)?)$",
     "entity": "\\b(?:at|employed by|works? for|worked for|working for|employed with|employed at|join(?:ed)?) (.+)$",
-    "job": "\\b(?:do|did|work(?:s|ed|ing)?|job|career|role|responsibilities|position|experience|internship|employ\\w*|join(?:ed)?|tenure|time|long|duties|project\\w*)\\b",
+    "job": "\\b(?:do|did|work(?:s|ed|ing)?|job|career|role|responsibilities|position|experience|internship|employ\\w*|join(?:ed)?|tenure|time|long|duties|location|office|city|designation|project\\w*)\\b",
     "tech": "\\b(?:aws|amazon web services|azure openai|azure|google cloud|amazon bedrock|python|fastapi|rag|langchain|langgraph|docker|faiss|flask|django|sql|redis|api|devops|ai|backend)\\b",
     "omit": "\\b(?:exclud\\w*|without|omit\\w*|minus|not (?:counting|including)|full time|leave out|excluding|apart from)\\b",
     "add": "\\b(?:includ\\w*|counting|with (?:the |his )?internship|add (?:it|that) back)\\b",
     "follow": "^(?:and |how about |what about )?(?:at |for |only )?(?:his |the )?(?:there|that company|internship|previous role|current role|full time|it|that|employer)(?: only)?$",
     "duration": "\\b(?:tenure|overall experience|years of experience|full time experience|how much time|months of experience|experience in months|how many months|length of (?:his |the )?internship)\\b",
     "role": "^(?:(?:what (?:was|is) |explain |describe )?(?:raj s |his |the )?(?:job title|designation|role|position)(?: there| at .+)?)$",
-    "excludeEntity": "^(?:the company|his company|that company|his current company|the time|a time|least|scale|an? |the |work$|[0-9])",
-    "payrollField": "On payroll of (.+? Limited)\\b"
+    "excludeEntity": "^(?:the company|his company|that company|his current company|the time|a time|least|scale|an? |the |work$|[0-9])|^home$",
+    "payrollField": "On payroll of (.+? Limited)\\b",
+    "attributes": {
+      "residence": "\\b(?:home town|hometown|home city|native place|residential|residence|reside[sd]?|living in|lives? in|where (?:does|did) (?:he|raj) (?:currently )?live|where (?:is|was) (?:he|raj) (?:originally )?from|where was (?:he|raj) born|where (?:is|was) (?:he|raj) living|city (?:does|did) (?:he|raj) live)\\b|^(?:where|what city|which city).*\\b(?:live|reside|living|residing|grew up|grow up)\\b|\\b(?:residential address|home location|native city|place of residence|home town|place of birth|from originally)\\b",
+      "arrangement": "\\b(?:remote(?:ly)?(?! (?:api|server|repository|storage|database))|on site|onsite|in person|wfh|work(?:s|ing|ed)? from (?:home|the office|office)|work at home|work(?:ing)? (?:mode|arrangement)|hybrid (?:work|working|role|job|schedule)|(?:work|working|role|job|is he) (?:in a )?hybrid(?! retrieval| search))\\b",
+      "address": "\\b(?:office|workplace|work|employer|company) (?:street )?address\\b",
+      "city": "\\bcity\\b(?!.*\\b(?:college|school|education)\\b)",
+      "location": "\\b(?:location|work site|office location|workplace city|where exactly|where specifically|whereabouts|(?:internship|office|workplace) (?:was |is )?located)\\b|^(?:and )?where$|^where (?:does|is|did|was) (?:raj(?: kumar)?|he) (?:currently |now |previously )?(?:based|located|work(?:ing)?)(?: (?:now|currently|previously|at|for|in|from|before|during|based|located)(?: .*)?)?$",
+      "designation": "\\b(?:designation|job title|position title|current title|official title|professional title)\\b|^(?:what (?:is|was) |what s )(?:his |raj s )?(?:current |previous )?(?:role|position)$",
+      "employer": "\\b(?:previous|former|current|present|last|prior) (?:employer|company|workplace)\\b$|\\b(?:his|raj s) employer$|^(?:which|what) (?:company|organization|employer) (?:does|did|is|was) (?:he|raj) (?:currently )?(?:work|working|employed)(?: for| at| by| with)?$|^(?:who|what) (?:is|was) (?:the )?(?:employer|company)$",
+      "education": "\\b(?:educational background|academic background|highest qualification|educational qualification|education|what did (?:he|raj) study)\\b$",
+      "skills": "^(?:(?:what are|show|list|describe|tell me about) )?(?:raj s |his )?(?:current )?(?:technical skills|core skills|skill set|technical capabilities)$"
+    },
+    "unspecified": {
+      "arrangement": "Raj’s working arrangement is not documented in his public profile.",
+      "residence": "That personal location is not documented in Raj’s public profile.",
+      "address": "A street address is not documented in Raj’s professional profile."
+    },
+    "pastPlace": "\\b(?:previous\\w*|former|last job|prior|before|did|was)\\b",
+    "nowPlace": "\\b(?:current\\w*|present|now|today|does|is he working|is raj working)\\b",
+    "attributeFollow": "^(?:and |what about |how about )(?:at )?(?:employer|the previous one|the current one|his internship)(?: technologies| solutions)?$",
+    "locationTemplates": {
+      "current": "Raj currently works at {employer} in {place}.",
+      "previous": "Raj worked at {employer} in {place}.",
+      "internship": "Raj interned at {employer} in {place}."
+    },
+    "payName": "\\bpayroll (?:employer|company|organization)\\b"
+  },
+  "workplaces": {
+    "Bengaluru": {
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "country": "India"
+    },
+    "Hyderabad": {
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "country": "India"
+    }
   }
 }

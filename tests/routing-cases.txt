@@ -19,18 +19,18 @@ context|What is his payroll employer?>His role there?|HCL;Python
 context|Explain his Wipro experience>How long there?|7 months;Wipro
 context|How long at HCL?>What about his previous role?|7 months;Wipro
 context|How long at Wipro?>Explain his current responsibilities|HCL;LangGraph;RAG|Wipro
-employment|Who is his payroll employer?|HCL;Global Edge Technologies Private Limited|RAG
+employment|Who is his payroll employer?|^Global Edge Technologies Private Limited[.]?$|RAG
 employment|Which company pays his salary?|Global Edge;HCL|amount
 employment|Is Raj directly employed by HCL?|HCL;payroll;Global Edge|contractor
-employment|Who is his current employer?|HCL;Global Edge
+employment|Who is his current employer?|^HCL Technologies[.]?$|payroll
 employment|Is he on third-party payroll?|Global Edge;HCL
 employment|What is Global Edge Technologies?|Global Edge;payroll;HCL
 employment|Explain his employment arrangement.|Global Edge;HCL
 employment|Who pays him?|Global Edge;HCL
 employment|Which organization pays Raj's salary?|Global Edge;HCL
-employment|Where does Raj work?|HCL;Global Edge
-employment|Who is his employer?|HCL;Global Edge
-employment|His payroll company please|Global Edge;HCL
+employment|Where does Raj work?|HCL;Bengaluru|payroll
+employment|Who is his employer?|^HCL Technologies[.]?$|payroll
+employment|His payroll company please|Global Edge|RAG
 employment|What is his designation at HCL?|Python Developer;HCL
 employment|What was his position at Wipro?|Project Engineer;Wipro
 employment|Who handled payroll at Wipro?|does not identify;Wipro|Global Edge

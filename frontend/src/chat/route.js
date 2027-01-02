@@ -14,7 +14,10 @@ const jobs = data.roles.map((r) => ({
 for (const j of jobs) {
   const [role, dates] = j.row.text.split(' · ');
   const [start, end] = dates.split(' — ');
+  const { city, state, country } = data.workplaces[j.workplaceKey];
   Object.assign(j, {
+    city,
+    place: [city, state, country].filter(Boolean).join(', '),
     roleName: role,
     workplace: j.row.title,
     start,
@@ -72,6 +75,8 @@ export function route(input, prior) {
   if (restricted(input) && !match('payQuestion', q)) return { q: input, prev: '' };
   const job = priorRole(q),
     previous = priorRole(state.active_employer || state.topic);
+  if (/\b(?:mobile|phone|email|linkedin|contact|resume|cv)\b/.test(q))
+    return { q: input, prev: '' };
   const entity = q.match(new RegExp(rules.entity))?.[1];
   if (
     entity &&
@@ -94,12 +99,58 @@ export function route(input, prior) {
       memory('unknown_employer'),
     );
   }
+  // Resolve the field independently of the employer. A correction can
+  // retain Wipro even when it no longer contains the employer's name.
+  let field = Object.keys(rules.attributes).find((key) =>
+    new RegExp(rules.attributes[key]).test(q),
+  );
+  const short = job ? q.replace(job.match, 'employer') : q;
+  if (
+    !field &&
+    match('attributeFollow', short) &&
+    ['location', 'city', 'designation'].includes(state.intent)
+  )
+    field = state.intent;
+  if (field && Object.hasOwn(rules.unspecified, field))
+    return local(rules.unspecified[field], field, [], memory(field));
+  if (field === 'education' || field === 'skills') {
+    return { q: field === 'education' ? 'education' : 'technical skills', prev: '' };
+  }
+  if (
+    field &&
+    !match('payroll', q) &&
+    !match('duration', q) &&
+    !new RegExp(data.patterns.tenure).test(q)
+  ) {
+    const period = /\bintern(ship)?\b/.test(q)
+      ? 'internship'
+      : new RegExp(data.patterns.previous).test(q)
+        ? 'previous'
+        : match('nowPlace', q)
+          ? 'current'
+          : match('pastPlace', q) && !previous
+            ? 'previous'
+            : null;
+    if (!period && !job && state.intent === 'unknown_employer')
+      return local('Which documented employer do you mean — ' + names + '?', 'clarifyEmployer');
+    const r = job || jobs.find((j) => j.period === period) || previous || current;
+    const answer = {
+      city: r.city + '.',
+      location: rules.locationTemplates[r.period]
+        .replace('{employer}', r.workplace)
+        .replace('{place}', r.place),
+      designation: r.roleName + (job ? ' at ' + r.workplace : '') + '.',
+      employer: r.workplace + '.',
+    }[field];
+    return local(answer, field, [r.row], memory(field, r.workplace));
+  }
   if (
     match('payQuestion', q) ||
-    (match('payroll', q) && !new RegExp(data.patterns.tenure).test(q)) ||
-    match('current', q)
+    (match('payroll', q) && !new RegExp(data.patterns.tenure).test(q))
   ) {
     const r = job || (/there|that company/.test(q) ? previous : null) || current;
+    if (r.payroll && match('payName', q))
+      return local(r.payroll + '.', 'payroll', [r.row], memory('employment', r.workplace));
     const answer = r.payroll
       ? 'Raj works at ' + r.row.title + ' and is on the payroll of ' + r.payroll + '.'
       : 'Raj’s profile does not identify a separate payroll employer for ' + r.row.title + '.';

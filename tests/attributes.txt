@@ -1,0 +1,44 @@
+place|I'm asking his current working location.|HCL Technologies;Bengaluru, Karnataka, India|Python;payroll;RAG
+place|Where does Raj currently work?|HCL Technologies;Bengaluru|payroll;Python
+place|What is his current working location?|Bengaluru, Karnataka, India|RAG;Python
+place|Which city does he work in?|^Bengaluru[.]?$|HCL;India
+title|What is his designation?|Python Developer;Generative AI;AWS Cloud|LangGraph;RAG
+pay|Who is his payroll employer?|Global Edge Technologies Private Limited|RAG;Python
+place|Where did he work at Wipro?|Hyderabad, Telangana, India;Wipro|Bengaluru;RAG
+duties|What are his current responsibilities?|FastAPI;LangGraph;RAG|Wipro
+mode|Is he working remotely?|not documented|Bengaluru;Python
+place|Explain his current responsibilities>I'm asking about his location.|Bengaluru;HCL|Python;LangGraph
+place|Tell me about Wipro>No, I mean his working location.|Hyderabad;Wipro|Python;HCL
+place|Where did he work at Wipro?>Just tell me the city.|^Hyderabad[.]?$|India;Bengaluru
+place|Which city does he work in?>Where exactly?|Bengaluru, Karnataka, India|Python
+place|Where does he work?>What about his previous location?|Hyderabad;Wipro|Bengaluru
+place|Tell me about Wipro>Where exactly?|Hyderabad;Wipro|HCL
+place|Where is Raj based?|Bengaluru|RAG;Python
+place|Where was his internship located?|Bengaluru;Zytcode|HCL;Wipro
+place|What is his Wipro office location?>What about HCL?|HCL;Bengaluru|Wipro
+place|Describe his Wipro experience>Where does he currently work?|HCL;Bengaluru|Wipro
+employer|Who is his current employer?|HCL Technologies|payroll;RAG;Bengaluru
+employer|Who was his previous employer?|Wipro Technologies|HCL;Pandas
+title|What is his current job title?|Python Developer;AWS Cloud|LangGraph
+title|What was his designation at Wipro?|Project Engineer|RAG;HCL
+home|What is his hometown?|not documented|Bengaluru;Hyderabad
+home|Where does he live?|not documented|Bengaluru;Hyderabad
+home|In which city does Raj reside?|not documented|Bengaluru;Hyderabad
+mode|Does he work from home?|not documented|Bengaluru;Python
+mode|Is his work arrangement hybrid?|not documented|Bengaluru;Python
+other|Explain hybrid retrieval|BM25|work arrangement
+other|What is his total experience?|July 2022;intern|RAG
+other|How long has he worked at HCL?|October 2023|Wipro
+other|What is his educational background?|B.Tech;Engineering|FastAPI
+other|List his technical skills|Python;FastAPI|Wipro
+other|What is his mobile number?|79898|LinkedIn;@
+other|What is his job location at Google?|does not list;Google|Bengaluru;Hyderabad
+place|Who is his previous employer?>Where exactly?|Wipro;Hyderabad|HCL
+place|What is his current working location?>What about Wipro?>Just the city|^Hyderabad[.]?$|HCL
+place|Which city does he currently work in?>And Wipro?|^Hyderabad[.]?$|Bengaluru
+place|Where was he working previously?|Hyderabad|HCL
+other|Where did he use ECS Fargate?|ECS;FastAPI|Bengaluru
+place|Where does Raj work now?|HCL;Bengaluru|Global Edge
+place|Tell me his location at HCLTech|Bengaluru;Karnataka|RAG
+home|Which city does Raj live in?|not documented|Bengaluru
+mode|Does he work at home?|not documented|Bengaluru;CloudWatch

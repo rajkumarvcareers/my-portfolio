@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 import time
 
 from fastapi import FastAPI, Request, Response
@@ -17,6 +18,7 @@ from .pipeline import compile_graph
 from .quota import Budget, Limited, gateway_address
 from .retrieval import Catalog, read_passages
 from .routing import matches, resolve
+from .recruiting import RULES, split, hiring, batch
 
 HEADERS = {
     "Cache-Control": "no-store",
@@ -50,10 +52,17 @@ async def parse(request: Request, settings: Settings) -> Question:
         question = Question.model_validate_json(body)
     except ValidationError:
         raise Rejected(400) from None
-    if (
-        BLOCKED.search(question.q) and not matches("payQuestion", normalize(question.q))
-    ) or BLOCKED.search(question.prev.strip()):
+    if re.search(RULES["unsafe"], question.q, re.I | re.S) or BLOCKED.search(
+        question.prev.strip()
+    ):
         raise Rejected(422)
+    if (
+        BLOCKED.search(question.q)
+        or re.search(RULES["protected"], normalize(question.q))
+    ) and len(split(question.q)) == 1:
+        q = normalize(question.q)
+        if not matches("payQuestion", q) and not hiring(q, normalize(question.prev)):
+            raise Rejected(422)
     return question
 
 
@@ -100,7 +109,9 @@ def create_app(settings: Settings, transport=None):
             token = gateway_address.set(source)
             try:
                 async with asyncio.timeout(settings.timeout_ms / 1000):
-                    question, direct = resolve(question, catalog)
+                    direct = batch(question, catalog)
+                    if not direct:
+                        question, direct = resolve(question, catalog)
                     state = direct or await graph.ainvoke({"question": question})
             finally:
                 gateway_address.reset(token)
@@ -113,6 +124,8 @@ def create_app(settings: Settings, transport=None):
                 "ms": round((time.monotonic() - start) * 1000),
                 "tokens": answer.tokens,
             }
+            if state.get("action") == "download_resume":
+                metrics["action"] = "download_resume"
             log.info(
                 json.dumps(
                     {

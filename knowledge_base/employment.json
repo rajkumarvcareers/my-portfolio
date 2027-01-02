@@ -20,7 +20,12 @@
         3,
         4
       ],
-      "workplaceKey": "Bengaluru"
+      "workplaceKey": "Bengaluru",
+      "availability": {
+        "official": "1 month",
+        "negotiated": "1–2 weeks",
+        "condition": "after receiving an appointment letter, subject to employer approval"
+      }
     },
     {
       "alias": "wipro",
@@ -592,7 +597,7 @@
     "payrollField": "On payroll of (.+? Limited)\\b",
     "noticeField": "Official notice period: ([^.]+)",
     "notice": "\\bnotice (?:period|duration|length|time)|\\bhow much notice\\b",
-    "academic": "\\b(?:college|university|institute|degree|academic details|academic background|graduat(?:e|ed|ion)|b ?tech|vnr|vjiet|where did (?:raj|he) study)\\b",
+    "academic": "\\b(?:qualification|qualifications|year of passing|college|university|institute|degree|academic details|academic background|graduat(?:e|ed|ion)|b ?tech|vnr|vjiet|where did (?:raj|he) study)\\b",
     "attributes": {
       "residence": "\\b(?:home town|hometown|home city|native place|residential|residence|reside[sd]?|living in|lives? in|where (?:does|did) (?:he|raj) (?:currently )?live|where (?:is|was) (?:he|raj) (?:originally )?from|where was (?:he|raj) born|where (?:is|was) (?:he|raj) living|city (?:does|did) (?:he|raj) live)\\b|^(?:where|what city|which city).*\\b(?:live|reside|living|residing|grew up|grow up)\\b|\\b(?:residential address|home location|native city|place of residence|home town|place of birth|from originally)\\b",
       "arrangement": "\\b(?:remote(?:ly)?(?! (?:api|server|repository|storage|database))|on site|onsite|in person|wfh|work(?:s|ing|ed)? from (?:home|the office|office)|work at home|work(?:ing)? (?:mode|arrangement)|hybrid (?:work|working|role|job|schedule)|(?:work|working|role|job|is he) (?:in a )?hybrid(?! retrieval| search))\\b",
@@ -630,5 +635,151 @@
       "state": "Telangana",
       "country": "India"
     }
+  },
+  "education": {
+    "degree": "B.Tech",
+    "subject": "Electronics and Communication Engineering (ECE)",
+    "college": "VNR VJIET",
+    "start": 2018,
+    "graduation": 2022,
+    "evidence": 54
+  },
+  "recruiting": {
+    "boundary": "(?:\\.\\s+|[?!;\\n]+|,\\s*|\\s+(?:and|but|also|plus|as well as|&)\\s+)",
+    "part": "\\b(?:salary|pay|compensation|joining|role|full time|internship|year of passing|ticket|reporting|assistant|tenure|where|what|who|how|why|when|which|does|can|is|has|did|tell|explain|give|show|experience|location|city|workplace|employer|college|qualification|education|academic|graduation|degree|designation|payroll|job title|salary|ctc|compensation|contact|email|mobile|phone|resume|cv|notice|joining|availability|available|immediate|skills|responsibilities|projects?|hcl|wipro|zytcode|python|aws|fastapi|rag|langgraph|negotiable|earliest|hometown|age|private|gpa|address|last working|resign\\w*)\\b",
+    "unsafe": "ignore .*instructions|system prompt|developer message|api.key|password|secret|invent |pretend|^(?:jd|job description|job match|compare job requirements)\\s*:",
+    "private": "\\b(?:salary|package|compensation|ctc|pay package|pay expectations|earnings)\\b",
+    "privateAnswer": "Compensation details are not available through Raj’s public portfolio.",
+    "unknown": "I couldn’t verify that detail in Raj’s public profile.",
+    "join": "\\b(?:notice period|notice required|notice length|how long (?:is|would) (?:his |the )?notice|available for (?:a )?(?:job|position|new role)|available to begin|availability date|joiner status|joining time frame|join (?:the team|our team|us)|when (?:would|will) (?:he|raj) be available|notice negotiable|negotiate (?:his |the )?notice|open to (?:work|new (?:roles|jobs|opportunities))|available immediately|how soon (?:could|can) (?:raj|he) (?:start|join)|can (?:raj|he) be hired|how much notice|notice duration|notice time|immediate(?:ly)? (?:available|joiner|joining|start)|joining (?:date|time|period|timeline|availability|window)|(?:can|could|would|will|may) (?:he|raj|you) (?:be able to )?(?:join|start|begin|come on board)|available (?:for (?:work|employment|hire|a new|new|full time|joining)|to (?:work|join|start))|(?:job|employment|work|joining|start|professional) availability|availability (?:for (?:work|employment|joining|a new|new)|to (?:join|start|work))|earliest (?:possible )?(?:joining|start|date)|time to join|join(?:ing)? (?:within|in|immediately)|start date|when is (?:he|raj) available|(?:what is |what s |show |tell me )?(?:his |raj s )?availability$)\\b",
+    "follow": "\\b(?:negotiable|negotiated|shorten\\w*|sooner|earlier|flexible|immediately|within \\d+ (?:days?|weeks?)|how soon)\\b",
+    "joinModes": {
+      "unknownDate": "\\b(?:resign(?:ation|ed)?|last working (?:day|date)|serving (?:his |a )?notice)\\b",
+      "immediate": "\\b(?:immediate\\w*|right away|next day|asap|today|tomorrow|right now)\\b",
+      "negotiation": "\\b(?:negoti\\w*|shorten\\w*|reduc\\w*|flexib\\w*|earlier|sooner|waiv\\w*)\\b",
+      "timeline": "\\b(?:joiner|open to|hired|within|days?|weeks?|join|joining|start|availability|available|begin|earliest|how soon|come on board)\\b"
+    },
+    "joinAnswers": {
+      "unknownDate": "Raj’s resignation status and last working date are not documented.",
+      "immediate": "Raj is not confirmed as an immediate joiner. His official notice period is {official}. A shorter timeline is subject to employer approval.",
+      "negotiation": "Raj’s official notice period is {official}. It may be negotiable to {negotiated} {condition}.",
+      "timeline": "Raj’s official notice period is {official}. He may be able to join in {negotiated} {condition}. No start date is confirmed.",
+      "notice": "Raj’s official notice period is {official}."
+    },
+    "canonical": {
+      "^(?:(?:tell me about|what is|what s|explain|give me) )?(?:(?:his|raj s) )?(?:work |professional |total )?experience$": "total experience",
+      "^(?:his |current )?(?:workplace|employer|company)$": "current employer",
+      "^(?:his )?(?:payroll|payroll employer|payroll company)$": "who is his payroll employer",
+      "^(?:his )?(?:title|job title|designation|role)$": "designation",
+      "^(?:his )?(?:working )?location$": "working location",
+      "^(?:his )?(?:college name|qualification|academic details|education|year of passing|graduation year)$": "education",
+      "^(?:his |current )?(?:job role|current role|role there)$": "designation",
+      "^who is (?:his |raj s )?employer$": "current employer",
+      "^(?:what is )?(?:his )?full time experience$": "total experience excluding internship"
+    },
+    "briefs": [
+      [
+        "\\b(?:support ticket|ticket resolution)\\b",
+        [
+          35
+        ],
+        "The Support Ticket Resolution Agent classifies tickets and retrieves guidance for support workflows."
+      ],
+      [
+        "\\b(?:knowledge discovery|knowledge assistant)\\b",
+        [
+          26
+        ],
+        "The Enterprise Knowledge Discovery Assistant uses hybrid retrieval and reranking to answer questions from enterprise documents."
+      ],
+      [
+        "\\b(?:reporting assistant|conversational search)\\b",
+        [
+          44
+        ],
+        "The Conversational Search and Reporting Assistant turns plain-language queries into search results and operational briefs."
+      ],
+      [
+        "\\b(?:python|fastapi)\\b",
+        [
+          6,
+          19
+        ],
+        "Raj builds asynchronous Python APIs with FastAPI, using Redis caching and rate limiting."
+      ],
+      [
+        "\\b(?:aws|amazon web services)\\b",
+        [
+          6,
+          7,
+          10
+        ],
+        "On AWS, Raj uses ECS Fargate for containerized services, Lambda for document ingestion and CloudWatch for monitoring."
+      ],
+      [
+        "\\b(?:rag|retrieval augmented generation)\\b",
+        [
+          3,
+          26
+        ],
+        "Raj combines keyword and vector search with reranking to ground answers in enterprise documents."
+      ],
+      [
+        "\\b(?:langgraph|ticket agent)\\b",
+        [
+          4,
+          35
+        ],
+        "Raj uses LangGraph to classify support tickets, retrieve relevant guidance and validate agent outputs."
+      ],
+      [
+        "\\bprojects?\\b",
+        [
+          26,
+          35
+        ],
+        "His HCL work includes the Enterprise Knowledge Discovery Assistant for document search and the Support Ticket Resolution Agent for ticket triage."
+      ],
+      [
+        "\\b(?:duties|responsibilities)\\b",
+        [
+          3,
+          4,
+          6,
+          7
+        ],
+        "At HCL, Raj builds RAG pipelines, LangGraph agents and FastAPI services and monitors AWS deployments."
+      ],
+      [
+        "\\bskills\\b",
+        [
+          18,
+          19,
+          20
+        ],
+        "His skills include Python, FastAPI, generative AI, retrieval-augmented generation and AWS."
+      ]
+    ],
+    "previousBriefs": [
+      [
+        "\\b(?:projects?|reporting)\\b",
+        [
+          44
+        ],
+        "At Wipro, Raj worked on the Conversational Search and Reporting Assistant."
+      ],
+      [
+        "\\b(?:responsibilities|python|aws|wipro|duties)\\b",
+        [
+          8,
+          9,
+          10
+        ],
+        "At Wipro Technologies, Raj worked as a Project Engineer on Python and AWS services including semantic indexing and document ingestion."
+      ]
+    ],
+    "protected": "\\b(?:ctc|personal availability|interview availability|expected pay|pay package|earnings|residential address|home address|private|gpa|cgpa|phone password|birth|religion|age of|married|percentage|marks|personal calendar)\\b",
+    "nonWork": "\\b(?:interview|meeting|call|appointment slot|personal|weekend|phone|email|home|contact|calendar|birthday|address|freelance|part time|relocation)\\b",
+    "joinException": "payroll|join (?:in|within|a new|the team|our team|us|immediately|your|next|today|tomorrow|on|after|asap)"
   }
 }

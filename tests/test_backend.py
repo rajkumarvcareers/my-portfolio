@@ -891,3 +891,38 @@ def test_profile_attributes_before_rag(provider_enabled, monkeypatch):
             assert ids["ids"] == [role["role"] for role in ROLES]
             continue
         assert len(ids["ids"]) == (0 if group in ("home", "mode") else 1)
+
+
+@pytest.mark.parametrize(
+    "line", Path(__file__).with_name("recruiter.txt").read_text().splitlines()
+)
+def test_recruiter(line, monkeypatch):
+    """Exercise the public HTTP contract. A model or budget call fails this test."""
+    import re
+
+    group, thread, expected, avoid = line.split("|")
+    calls = []
+    service = create_app(settings(), httpx.MockTransport(lambda req: calls.append(req)))
+    monkeypatch.setattr(Budget, "reserve", lambda *a, **kwargs: calls.append("budget"))
+    turns = thread.replace("\\n", "\n").split(">")
+    response = call(
+        service, {"q": turns[-1], "prev": turns[0] if len(turns) > 1 else ""}
+    )
+    assert response.is_success and not calls, (thread, response.text)
+    ids, event, info = map(json.loads, response.text.splitlines())
+    answer = re.sub(r"\s*\[\d+\]", "", event["delta"])
+    assert all(re.search(p, answer, re.I) for p in expected.split(";")), answer
+    assert not re.search(avoid, answer, re.I), answer
+    assert info["model"] is None
+    assert {int(i) for i in re.findall(r"\[(\d+)\]", event["delta"])} == set(ids["ids"])
+
+
+def test_resume_education_action():
+    calls = []
+    service = create_app(settings(), httpx.MockTransport(lambda req: calls.append(req)))
+    for q in ("Download résumé", "CV and college name"):
+        resp = call(service, {"q": q})
+        ids, body, event = map(json.loads, resp.text.splitlines())
+        assert 54 in ids["ids"]
+        assert "VNR VJIET" in body["delta"] and "2022" in body["delta"]
+        assert event["action"] == "download_resume" and not calls

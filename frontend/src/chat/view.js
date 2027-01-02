@@ -83,7 +83,11 @@ export function display(turn, box, result, close, retry) {
     return link;
   }
   if (links[tool] && (tool !== 'show_contact_information' || answer.includes('linkedin.com'))) {
-    const link = external(...links[tool]);
+    const [label, url] = links[tool];
+    const link = external(
+      label,
+      tool === 'download_resume' ? document.querySelector('a[download]')?.href || url : url,
+    );
     if (tool === 'download_resume') link.download = 'Raj_Kumar_V_Resume.pdf';
   }
   if (stage != null || rows.some((r) => r.section === 'knowledge-discovery'))

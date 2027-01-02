@@ -55,7 +55,7 @@ export function summarize(q, local) {
   if (tool === 'tenure') return tenureAnswer(rows, q);
   if (tool === 'clarifyEmployer') return 'Which employer do you mean — HCL, Wipro or Zytcode?';
   if (tool === 'scope')
-    return 'Raj’s roles, responsibilities, technical skills and projects are documented. I can’t confirm unpublished client details, precise business metrics or current availability. I also keep private information out of the conversation.';
+    return 'Raj’s roles, responsibilities, technical skills and projects are documented. I can’t confirm unpublished client details, precise business metrics or a guaranteed start date. I also keep private information out of the conversation.';
   if (tool === 'private')
     return 'I can share Raj’s public professional details, but I keep private information and credentials confidential.';
   if (tool === 'unknown')

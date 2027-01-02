@@ -3,13 +3,23 @@ import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { knowledge } from '../shared/knowledge.ts';
 import profile from '../knowledge_base/employment.json' with { type: 'json' };
+const resume = 'assets/Raj_Kumar_V_Resume.pdf';
+const resumeVersion = createHash('sha256')
+  .update(readFileSync('frontend/public/' + resume))
+  .digest('hex')
+  .slice(0, 12);
 const current = profile.roles.find((role) => role.period === 'current');
 const notice = knowledge
   .find((d) => d.id === current.role)
   .text.match(new RegExp(profile.routing.noticeField))[1];
-const [, , college, studyYears] = knowledge
-  .find((d) => d.section === 'education')
-  .text.split(' · ');
+const { college, start, graduation, evidence, subject, degree } = profile.education;
+const studyYears = start + '–' + graduation;
+const education = knowledge.find((d) => d.id === evidence);
+if (
+  ![college, studyYears, subject, degree].every((v) => education.text.includes(v)) ||
+  notice !== current.availability.official
+)
+  throw Error('Profile facts and cited records disagree');
 const read = (file) => readFileSync('frontend/' + file, 'utf8').trim();
 const site = new URL(process.env.SITE_URL || 'https://rajkumarv.in');
 const api = process.env.CHAT_API_URL || '/api/chat';
@@ -36,6 +46,7 @@ function render(file) {
     .replaceAll('{{college}}', college)
     .replaceAll('{{studyYears}}', studyYears)
     .replaceAll('{{notice}}', notice)
+    .replaceAll('./' + resume + '"', './' + resume + '?v=' + resumeVersion + '"')
     .replace('{{skills}}', cards);
 }
 const html = render('index.html');

@@ -1,0 +1,65 @@
+joining|What is his notice period?|1 month|weeks
+joining|When can he join?|1 month;1–2 weeks;appointment letter;employer approval|guaranteed
+joining|Is he an immediate joiner?|not confirmed;1 month;approval|already
+joining|Can he join within 15 days?|1–2 weeks;approval;appointment|definitely
+joining|Is his notice period negotiable?|negotiable;approval|guaranteed
+joining|What is Raj's earliest joining date?|1 month;appointment;approval|January
+joining|When could Raj start?|1–2 weeks;approval|today
+joining|Is he available to join immediately?|not confirmed;approval|certainly
+joining|What is his employment availability?|1 month;approval|resigned
+joining|How much notice must he give?|1 month|weeks
+joining|Has he resigned?|not documented|already resigned
+joining|What is his last working date?|not documented|2027
+joining|Can Raj join tomorrow?|not confirmed;approval|yes
+joining|Is a shorter notice period negotiable?|negotiable;approval|guarantee
+joining|Can he begin within two weeks?|appointment;approval|guaranteed
+joining|Is he available for work?|1 month;approval|resigned
+joining|Is he serving a notice period?|not documented|yes
+multi|What is his experience, current location and notice period?|July 2022;Bengaluru;1 month|salary
+multi|Where does he work, what is his designation and who is his payroll employer?|HCL;Python Developer;Global Edge|Redis
+multi|What is his qualification, college name and graduation year?|B.Tech;VNR VJIET;2022|salary
+multi|Explain his Python experience and how he has used AWS.|Python;FastAPI;AWS;Lambda;CloudWatch|intern
+multi|Tell me about his current project, notice period, expected salary and working location.|Knowledge Discovery;1 month;Compensation;Bengaluru|LPA
+multi|Experience, current location, payroll employer, notice period and education|July 2022;Bengaluru;Global Edge;1 month;VNR|Redis
+multi|College name? Notice period? Current employer?|VNR;1 month;HCL|Redis
+multi|What is his city? What is his college?|Bengaluru;VNR|Redis
+multi|Notice period; expected salary; education|1 month;Compensation;VNR|LPA
+multi|What is his designation and current location?|Python Developer;Bengaluru|Wipro
+multi|What is his previous location and current employer?|Hyderabad;HCL|Redis
+multi|What was his designation at Wipro and which city was he in?|Project Engineer;Hyderabad|Bengaluru
+multi|Is he an immediate joiner and what is his college?|not confirmed;VNR|today
+multi|Can he join within 15 days? What is his payroll employer?|approval;Global Edge|LPA
+multi|Education, qualification and college name|VNR VJIET;2022|VNR.*VNR
+multi|What are his skills and responsibilities?|Python;LangGraph;RAG|salary
+multi|What is his notice period? What is his favorite food?|1 month;verify|pizza
+multi|What is his salary and who is his current employer?|Compensation;HCL|LPA
+multi|What is his designation?\nWhat is his notice period?|Python Developer;1 month|Wipro
+multi|Current location plus graduation year|Bengaluru;2022|Hyderabad
+multi|Did he work at Google? What is his notice period?|does not list;Google;1 month|CloudWatch
+multi|Designation, current employer, working location, college name, notice period and expected salary|Developer;HCL;Bengaluru;VNR;1 month;Compensation|LPA
+multi|Explain the reporting assistant and support ticket agent|Conversational Search;Support Ticket|CTC
+multi|What is his notice period and is it negotiable?|negotiable;approval|1 month.*1 month
+education|Where did Raj study?|VNR VJIET|GPA
+education|What is his academic background?|B.Tech;Electronics;VNR|GPA
+education|Which college did Raj attend?|VNR VJIET|GPA
+education|Graduation year?|2022|GPA
+education|Year of passing?|2022|GPA
+education|What is his qualification?|B.Tech;Engineering|GPA
+education|Name his college|VNR VJIET|GPA
+education|When did he graduate?|2022|GPA
+education|Tell me about his B.Tech|2018;2022;ECE|GPA
+education|What was his degree?|Electronics and Communication Engineering|GPA
+follow|What is his notice period?>Is it negotiable?|approval;appointment|guarantee
+follow|When can he join?>Can he start sooner?|approval;1 month|guarantee
+follow|What is his total experience?>What about excluding the internship?|full-time;excluding|including
+follow|Where does he work?>Just tell me the city.|^Bengaluru|Wipro
+follow|Where did he work at Wipro?>Just the city|Hyderabad|Bengaluru
+follow|Where does he currently work?>What about his previous location?|Hyderabad|Bengaluru
+follow|What is his notice period and college?>Is it negotiable?|approval;appointment|guarantee
+follow|Who is his payroll employer?>What is his notice period?|1 month|weeks
+follow|Where did he work at Wipro?>What was his designation there?|Project Engineer|HCL
+follow|What is his education?>When can he join?|1 month;approval|VNR
+follow|Total experience and notice period?>What about excluding the internship?|full-time;excluding|including
+multi|Who is his current employer? What is his home address?|HCL;verify|street
+multi|Where did he work at Wipro and what was his designation there?|Hyderabad;Project Engineer|Bengaluru
+multi|What are his responsibilities and can he join within 15 days?|LangGraph;approval;appointment|guaranteed

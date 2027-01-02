@@ -1,3 +1,4 @@
+import { recruiting } from './recruiting';
 import { route, memory } from './route';
 import { rateLimit } from './limits';
 import { correct } from '../../../shared/employment.ts';
@@ -124,6 +125,10 @@ export async function resolveAnswer(
   progress('local');
   signal.throwIfAborted();
   if (isComparison(q)) return compare(q);
+  const profile = recruiting(q, prev);
+  if (profile) return profile;
+  if (prev?.calculation && /\b(?:excluding|including|without|minus|internship)\b/i.test(q))
+    prev = prev.calculation;
   const plan = route(q, prev);
   if (plan.answer) return plan;
   q = plan.q;

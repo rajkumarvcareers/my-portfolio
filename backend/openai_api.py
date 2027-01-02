@@ -2,12 +2,16 @@ import asyncio
 import json
 import re
 from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
+from math import ceil
+from time import time
 
 import httpx
 from langchain_core.prompts import PromptTemplate
 
 from .config import Settings, aws_key
 from .models import Passage, Question, Rejected
+from .quota import Limited
 
 PROMPT = PromptTemplate.from_template(
     "Answer only about Raj Kumar Vankudoth's professional experience using only the supplied evidence. "
@@ -31,6 +35,33 @@ class Completion:
     text: str
     model: str | None
     tokens: int | None
+
+
+def provider_limit(response):
+    try:
+        info = response.json()["error"]
+        billing = any(
+            info.get(k)
+            in (
+                "insufficient_quota",
+                "billing_hard_limit_reached",
+                "billing_not_active",
+                "usage_limit_reached",
+            )
+            for k in ("code", "type")
+        )
+    except (ValueError, KeyError, TypeError, AttributeError):
+        billing = False
+    h = response.headers.get("retry-after", "").strip()
+    try:
+        delay = (
+            int(h)
+            if h.isdecimal()
+            else max(0, ceil(parsedate_to_datetime(h).timestamp() - time()))
+        )
+    except (ValueError, TypeError, OverflowError, IndexError):
+        delay = None
+    return Limited(delay, "provider_quota" if billing else "provider_rate")
 
 
 class Provider:
@@ -57,22 +88,17 @@ class Provider:
             timeout=self.settings.timeout_ms / 1000,
             trust_env=False,
         ) as client:
-            for attempt in range(2):
-                response = await client.post(
-                    "https://api.openai.com/v1/" + path,
-                    json=body,
-                    headers={"Authorization": "Bearer " + key},
-                )
-                if (
-                    not attempt
-                    and response.status_code in {502, 503, 504}
-                    and "retry-after" not in response.headers
-                ):
-                    continue
-                if not response.is_success or key in response.text:
-                    raise Rejected(502)
-                return response.json()
-        raise Rejected(502)
+            # Never replay a paid POST on an ambiguous upstream failure.
+            response = await client.post(
+                "https://api.openai.com/v1/" + path,
+                json=body,
+                headers={"Authorization": "Bearer " + key},
+            )
+            if response.status_code == 429:
+                raise provider_limit(response)
+            if not response.is_success or key in response.text:
+                raise Rejected(502)
+            return response.json()
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         result = await self.post(

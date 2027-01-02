@@ -1,3 +1,5 @@
+import { route, memory } from './route';
+import { rateLimit } from './limits';
 import { correct } from '../../../shared/employment.ts';
 import { summarize } from './local';
 import { knowledge } from '../../../shared/knowledge.ts';
@@ -50,6 +52,8 @@ async function generate(endpoint, payload, signal, onText) {
     body: JSON.stringify(payload),
     signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
   });
+  if (response.status === 429)
+    throw Object.assign(Error('HTTP 429'), { limit: await rateLimit(response) });
   if (!response.ok || !response.body) throw Error('HTTP ' + response.status);
   let pending = '',
     answer = '',
@@ -108,10 +112,22 @@ async function generate(endpoint, payload, signal, onText) {
     retrieved: rows.length,
   };
 }
-export async function resolveAnswer(q, prev, endpoint, signal, onText, progress = () => {}) {
+export async function resolveAnswer(
+  q,
+  prev,
+  endpoint,
+  signal,
+  onText,
+  progress = () => {},
+  cooldown = null,
+) {
   progress('local');
   signal.throwIfAborted();
   if (isComparison(q)) return compare(q);
+  const plan = route(q, prev);
+  if (plan.answer) return plan;
+  q = plan.q;
+  prev = plan.prev;
   const technical =
     /\b(technical|architecture|rag|embeddings?|implementation|pipeline|deployment|evaluation|vector|llms?)\b/i.test(
       q,
@@ -121,6 +137,8 @@ export async function resolveAnswer(q, prev, endpoint, signal, onText, progress 
   const context = local.topic || '';
   const previous = context && context === prev ? prev : '';
   local.context = context;
+  local.state = memory(local.tool, context);
+  let limit = cooldown?.until > Date.now() ? cooldown : null;
   let reason;
   const remote =
     endpoint &&
@@ -135,7 +153,7 @@ export async function resolveAnswer(q, prev, endpoint, signal, onText, progress 
       'open_repository',
       'tech_embedding',
     ].includes(local.tool);
-  if (remote) {
+  if (remote && !limit) {
     try {
       progress('ai');
       const response = await generate(endpoint, { q, prev: previous, technical }, signal, onText);
@@ -154,6 +172,7 @@ export async function resolveAnswer(q, prev, endpoint, signal, onText, progress 
       };
     } catch (error) {
       signal.throwIfAborted();
+      limit = error.limit;
       progress('failed');
       reason = /^HTTP \d+$/.test(error.message) ? error.message : 'No usable response';
     }
@@ -163,5 +182,11 @@ export async function resolveAnswer(q, prev, endpoint, signal, onText, progress 
     rows: local.rows.slice(0, local.topic || local.tool === 'impact' ? 6 : 3),
   };
   progress(remote ? 'fallback' : 'local');
-  return { ...used, attempted: Boolean(remote), reason, answer: summarize(q, used) };
+  return {
+    ...used,
+    attempted: Boolean(remote && reason),
+    limit: remote ? limit : null,
+    reason,
+    answer: summarize(q, used),
+  };
 }

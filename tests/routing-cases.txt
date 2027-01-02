@@ -1,0 +1,87 @@
+# Category|Conversation turns separated by >|Required expressions separated by ;|Forbidden expression
+context|What is his total experience?>What about excluding the internship?|3 years and 11 months;full.time|built
+context|What is his total experience?>What about excluding the internship?>What about including it?|4\+ years;8 months;July 2022
+context|What is his total experience?>How much experience does he have at HCL?|3 years and 4 months;HCL|Wipro
+context|How much experience does he have at HCL?>What about Wipro?|7 months;Wipro|HCL
+context|How much experience does he have at HCL?>What about Wipro?>What was his role there?|Project Engineer;Wipro|HCL
+context|What was his role at Wipro?>How long was his internship?|8 months;intern|Wipro
+context|Total experience?>Without it?|3 years and 11 months;full.time
+context|Total experience?>Okay>Exclude his internship|3 years and 11 months
+context|Overall experience?>Full time only|3 years and 11 months
+context|How long at Wipro?>And HCL?|3 years and 4 months;HCL
+context|How long at HCL?>And Zytcode?|8 months;Zytcode
+context|What is his total experience?>How about at Wipro?|7 months;Wipro
+context|How long at Wipro?>Thanks>What was his role there?|Wipro;Project Engineer
+context|Explain the ticket project>Thank you>Can you explain that in more technical detail?|LangGraph;Pydantic|Wipro
+context|Explain the knowledge discovery project>Go deeper|BM25;Lambda|ticket
+context|Explain the ticket project>Switch to the reporting assistant>Explain that technically|reporting|ticket
+context|What is his payroll employer?>His role there?|HCL;Python
+context|Explain his Wipro experience>How long there?|7 months;Wipro
+context|How long at HCL?>What about his previous role?|7 months;Wipro
+context|How long at Wipro?>Explain his current responsibilities|HCL;LangGraph;RAG|Wipro
+employment|Who is his payroll employer?|HCL;Global Edge Technologies Private Limited|RAG
+employment|Which company pays his salary?|Global Edge;HCL|amount
+employment|Is Raj directly employed by HCL?|HCL;payroll;Global Edge|contractor
+employment|Who is his current employer?|HCL;Global Edge
+employment|Is he on third-party payroll?|Global Edge;HCL
+employment|What is Global Edge Technologies?|Global Edge;payroll;HCL
+employment|Explain his employment arrangement.|Global Edge;HCL
+employment|Who pays him?|Global Edge;HCL
+employment|Which organization pays Raj's salary?|Global Edge;HCL
+employment|Where does Raj work?|HCL;Global Edge
+employment|Who is his employer?|HCL;Global Edge
+employment|His payroll company please|Global Edge;HCL
+employment|What is his designation at HCL?|Python Developer;HCL
+employment|What was his position at Wipro?|Project Engineer;Wipro
+employment|Who handled payroll at Wipro?|does not identify;Wipro|Global Edge
+duration|How long was his internship?|8 months
+duration|What is his total experience?|4\+ years;July 2022;3 years and 11 months
+duration|What is his full-time experience?|3 years and 11 months
+duration|How many years of experience excluding internship?|3 years and 11 months
+duration|How much experience does he have at HCL?|3 years and 4 months
+duration|How long did he work at Wipro?|7 months
+duration|How long at Zytcode?|8 months
+duration|His HCL tenure?|3 years and 4 months
+duration|Duration of his internship?|8 months
+duration|Length of service at Wipro?|7 months
+duration|How many months at HCL?|3 years and 4 months
+duration|How many years including his internship?|4\+ years;July 2022
+duration|Overall experience without internships?|3 years and 11 months
+duration|Total experience minus internship?|3 years and 11 months
+duration|How long with HCLTech?|3 years and 4 months;HCL
+entity|Did Raj work at Google?|does not list;Google;Wipro|CloudWatch
+entity|What was his role at Microsoft?|does not list;Microsoft|ticket
+entity|Has he worked at Amazon?|does not list;Amazon|Bedrock
+entity|What did he do at Infosys?|does not list;Infosys|CloudWatch
+entity|Did he work for Stripe?|does not list;Stripe
+entity|Was Raj employed by IBM?|does not list;IBM
+entity|Did he join Salesforce?|does not list;Salesforce
+entity|His responsibilities at Adobe?|does not list;Adobe
+entity|Explain his experience at Meta|does not list;Meta
+entity|How long at Netflix?|does not list;Netflix
+entity|Was he working for Oracle?|does not list;Oracle
+entity|Has he used Amazon Web Services?|Lambda;S3|does not list
+entity|Has he used Azure OpenAI?|Azure OpenAI;Bedrock|Wipro
+entity|Tell me about his Wipro experience.|Wipro;Pandas|HCL
+entity|Does he have experience with AWS?|ECS;S3|does not list
+social|Hi|Hi;Raj
+social|Thank you|welcome
+social|Okay|Sure
+social|What can you do?|skills;projects
+social|Bye|great day
+social|Thanks a lot!|welcome
+social|Got it|Sure
+social|How are you?|ready
+social|Can you clarify?|which part
+social|See you!|visiting
+technical|Thanks, can you explain his AWS experience?|S3;Lambda;ECS|welcome
+technical|What is SQS used for?|SQS;Lambda
+technical|How did he use CloudWatch?|CloudWatch;traces
+technical|How has he used Bedrock?|Bedrock;Claude
+technical|How did he use Step Functions?|Step Functions;ingestion
+technical|Describe infrastructure with Terraform|Terraform;infrastructure
+technical|Where did he use ECS Fargate?|ECS;FastAPI
+technical|Explain LangGraph|LangGraph;ticket
+technical|What does he use FAISS for?|FAISS;Pinecone
+technical|Explain his current responsibilities.|RAG;LangGraph;AWS;FastAPI|Wipro
+context|What is his total experience?>What about excluding the internship?>What about including it?>How much experience does he have at HCL?>What about Wipro?>What was his role there?>How long was his internship?|8 months;intern|Wipro

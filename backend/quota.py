@@ -15,7 +15,8 @@ gateway_address = ContextVar("gateway_address", default=None)
 
 
 class Limited(Rejected):
-    def __init__(self, delay):
+    def __init__(self, delay, code):
+        self.code = code
         super().__init__(429)
         self.delay = delay
 
@@ -44,7 +45,7 @@ class Budget:
         self.counts = {}
         self.lock = Lock()
 
-    async def reserve(self, now: int | None = None) -> bool:
+    async def reserve(self, now: int | None = None, *, classify=False) -> bool:
         stamp = int(time.time()) if now is None else now
         day = datetime.fromtimestamp(stamp, UTC).date().isoformat()
         slots = [(day + ":m" + str(stamp // 60), 8), (day, 50)]
@@ -61,6 +62,13 @@ class Budget:
             raise Rejected(503)
         with self.lock:
             if any(self.counts.get(slot, 0) >= limit for slot, limit in slots):
+                if classify:
+                    daily = self.counts.get(day, 0) >= slots[1][1]
+                    window = 86400 if daily else 60
+                    raise Limited(
+                        window - stamp % window,
+                        "global_day" if daily else "global_minute",
+                    )
                 return False
             self.counts = {slot: self.counts.get(slot, 0) + 1 for slot, _ in slots}
         return True
@@ -120,12 +128,16 @@ class Budget:
             ):
                 raise
             waits = [
-                window - stamp % window
+                (window - stamp % window, window, i)
                 for i, code in enumerate(codes)
                 if code == "ConditionalCheckFailed"
                 for window in (60 if i % 2 == 0 else 86400,)
             ]
             if not waits:
                 raise
-            raise Limited(max(waits)) from None
+            delay, _, index = max(waits)
+            raise Limited(
+                delay,
+                ("global_minute", "global_day", "visitor_minute", "visitor_day")[index],
+            ) from None
         return True

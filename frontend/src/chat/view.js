@@ -102,6 +102,7 @@ export function display(turn, box, result, close, retry) {
   });
   if ('speechSynthesis' in window)
     button(actions, 'Listen', (event) => speak(event.currentTarget, box.innerText));
+  if (tool === 'social') return;
   const details = element(turn, 'details');
   element(details, 'summary', 'Execution details');
   element(
@@ -109,9 +110,13 @@ export function display(turn, box, result, close, retry) {
     'p',
     metrics
       ? 'AI generation completed'
-      : result.attempted
-        ? 'API request failed · Local fallback'
-        : 'Local processing · No AI request',
+      : result.limit
+        ? (result.attempted ? 'Request limited' : 'Local answer during cooldown') +
+          ' · ' +
+          result.limit.code
+        : result.attempted
+          ? 'API request failed · Local fallback'
+          : 'Local processing · No AI request',
   );
   element(
     details,

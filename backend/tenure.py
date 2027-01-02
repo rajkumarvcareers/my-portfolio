@@ -2,7 +2,6 @@
 
 from datetime import UTC, date, datetime
 
-from .employment import PAT, ROLES, correct, normalize
 from .models import Rejected
 from .openai_api import Completion, check_citations
 
@@ -51,13 +50,8 @@ def duration(months):
     )
 
 
-def calculation(question, catalog):
-    q = normalize(correct(question.q)[0])
-    if not PAT["tenure"].search(q):
-        return None
-    rows = catalog.candidates(question)
-    if not rows or any(r.id not in {x["role"] for x in ROLES} for r in rows):
-        raise Rejected(422)
+def calculation(rows, mode):
+    """Only verified role records supplied by the router can reach the calendar."""
     full, intern = spans(rows, datetime.now(UTC).date())
     total = full | intern
     if not total:
@@ -65,9 +59,9 @@ def calculation(question, catalog):
     since = datetime(min(total) // 12, min(total) % 12 + 1, 1).strftime("%B %Y")
     if len(rows) == 1:
         text = f"Raj’s time at {rows[0].title} spans about {duration(len(total))} from {since}."
-    elif any(term in q for term in ("full time", "without", "exclud")):
+    elif mode == "full_time":
         text = f"Raj has about {duration(len(full))} of full-time experience, excluding his internship."
-    elif "intern" in q and "includ" not in q and "total" not in q:
+    elif mode == "internship":
         text = f"Raj’s internship spanned {duration(len(intern))}."
     else:
         scale = (
